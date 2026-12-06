@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>MR 키 체인저</title>
+<meta name="theme-color" content="#5b47e0" />
+<meta name="description" content="MR을 원하는 조성으로 바로 바꿔 재생 · 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f4f3f8;
+  --card:#ffffff;
+  --ink:#16151c;
+  --ink-2:#615d70;
+  --ink-3:#93909f;
+  --line:#e7e4ef;
+  --track:#e3e0ec;
+  --accent:#5b47e0;
+  --accent-ink:#ffffff;
+  --accent-soft:#eeebfd;
+  --ok:#0e9f6e;
+  --danger:#d64545;
+  --shadow:0 1px 2px rgba(22,21,28,.05), 0 10px 30px -18px rgba(22,21,28,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d0c11;
+    --card:#16151d;
+    --ink:#f3f1f8;
+    --ink-2:#a5a0b6;
+    --ink-3:#7a7589;
+    --line:#292632;
+    --track:#2c2937;
+    --accent:#8b78ff;
+    --accent-ink:#12101c;
+    --accent-soft:#221d3a;
+    --ok:#3bd6a0;
+    --danger:#ff8585;
+    --shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.45;
+  letter-spacing:-0.01em;
+  padding:calc(18px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  overflow-wrap:anywhere;
+}
+button,select,input{font-family:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+.wrap{max-width:1060px;margin:0 auto}
+
+/* ---------- header ---------- */
+.hd{display:flex;align-items:baseline;gap:10px;margin:2px 2px 14px}
+.hd h1{
+  margin:0;
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:-0.02em;
+}
+.hd__sub{margin:0;color:var(--ink-3);font-size:12.5px;font-weight:500}
+
+/* ---------- layout ---------- */
+.main{display:flex;flex-direction:column;gap:14px}
+.col{display:contents}
+
+@media (min-width:900px){
+  .main{
+    display:grid;
+    grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);
+    gap:16px;
+    align-items:start;
+  }
+  .main > .file{grid-column:1 / -1}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .cols-left{grid-column:1}
+  .cols-right{grid-column:2}
+}
+
+/* ---------- card ---------- */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:16px;
+  box-shadow:var(--shadow);
+}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cardhead h2{
+  margin:0;font-size:13px;font-weight:700;letter-spacing:.02em;
+  color:var(--ink-2);text-transform:none;
+}
+
+/* ---------- file ---------- */
+.file{padding:0;overflow:hidden}
+.file.is-empty{padding:0}
+
+.drop{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:22px 18px 20px;
+  border-radius:20px;
+  background:
+    radial-gradient(120% 120% at 50% 0%, var(--accent-soft) 0%, transparent 65%),
+    var(--card);
+  text-align:center;
+}
+.drop__icon{
+  width:46px;height:46px;border-radius:14px;
+  display:grid;place-items:center;
+  background:var(--accent);color:var(--accent-ink);
+  margin-bottom:8px;
+  box-shadow:0 10px 22px -12px var(--accent);
+}
+.drop__icon svg{width:24px;height:24px}
+.drop__lead{margin:0;font-size:15.5px;font-weight:650}
+.drop__sub{margin:2px 0 14px;font-size:12.5px;color:var(--ink-3);font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:0}
+.drop.is-over{outline:2px dashed var(--accent);outline-offset:-10px}
+
+.btn{
+  border:1px solid transparent;border-radius:12px;
+  padding:10px 16px;font-size:14px;font-weight:650;
+  background:var(--card);color:var(--ink);
+  transition:transform .12s ease, background .15s;
+}
+.btn:active{transform:scale(.97)}
+.btn--primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 22px -12px var(--accent)}
+.btn--ghost{border-color:var(--line);color:var(--ink-2);font-weight:600;padding:8px 13px;font-size:13px;background:transparent}
+
+.file__err{
+  margin:10px 18px 0;font-size:12.5px;color:var(--danger);text-align:center;
+}
+.file__diag{
+  margin:4px 18px 0;font-size:10.5px;line-height:1.45;color:var(--ink-3);
+  text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;
+  letter-spacing:0;word-break:break-word;
+}
+.file__err:not([hidden]) ~ .drop,
+.file__diag:not([hidden]) ~ .drop{border-top-left-radius:0;border-top-right-radius:0}
+
+.file__loading{
+  display:flex;align-items:center;gap:12px;
+  padding:20px 18px;
+}
+.spin{
+  width:20px;height:20px;flex:0 0 auto;border-radius:50%;
+  border:2.5px solid var(--line);border-top-color:var(--accent);
+  animation:spin .9s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation-duration:2s}}
+#loadingText{margin:0;font-size:13.5px;color:var(--ink-2)}
+
+.file__loaded{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.file__meta{min-width:0;flex:1}
+.file__name{
+  font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.file__detail{margin-top:1px;font-size:11.5px;color:var(--ink-3);font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:0}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  padding:18px 18px 16px;
+  background:
+    radial-gradient(115% 100% at 100% 0%, var(--accent-soft) 0%, transparent 62%),
+    var(--card);
+}
+.hero > *{position:relative;z-index:1}
+.hero__label{
+  font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--ink-3);
+}
+.keyline{
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  margin:2px 0 0;
+}
+.keyline__root{
+  font-size:clamp(2.1rem,9.5vw,3.2rem);
+  font-weight:750;
+  letter-spacing:-0.035em;
+  line-height:1.08;
+}
+.keyline__root i{
+  font-style:normal;font-weight:600;font-size:.52em;color:var(--ink-3);
+  letter-spacing:-0.01em;
+}
+.keyline__mode{
+  font-size:clamp(1rem,4.4vw,1.35rem);
+  font-weight:650;color:var(--ink-2);
+  letter-spacing:-0.01em;
+  padding-bottom:.28em;
+}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{
+  display:inline-flex;align-items:center;
+  border-radius:999px;padding:5px 10px;
+  font-size:12px;font-weight:600;letter-spacing:-0.01em;
+  background:var(--accent-soft);color:var(--accent);
+}
+.pill--mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500;letter-spacing:0}
+.pill--ghost{background:transparent;border:1px solid var(--line);color:var(--ink-2);font-weight:600}
+.hero__sub{
+  margin:9px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.5;
+}
+.hero__sub b{font-weight:650;color:var(--ink)}
+
+/* ---------- player ---------- */
+.player{padding:14px 14px 12px}
+.player__top{display:flex;align-items:center;gap:12px}
+.playbtn{
+  width:52px;height:52px;flex:0 0 auto;border:0;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;
+  box-shadow:0 10px 24px -12px var(--accent);
+  transition:transform .12s ease, opacity .15s;
+}
+.playbtn:active{transform:scale(.94)}
+.playbtn:disabled{opacity:.4;box-shadow:none;cursor:default}
+.playbtn svg{width:22px;height:22px;fill:currentColor}
+.player__time{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:12.5px;color:var(--ink-2);letter-spacing:0;
+  font-variant-numeric:tabular-nums;
+  display:flex;gap:4px;align-items:baseline;
+}
+.player__time b{font-weight:600;color:var(--ink);font-size:13.5px}
+.player__spacer{flex:1}
+
+.speed{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.stepbtn{
+  width:30px;height:30px;border-radius:10px;border:1px solid var(--line);
+  background:transparent;color:var(--ink-2);
+  font-size:15px;line-height:1;display:grid;place-items:center;padding:0 0 2px;
+}
+.stepbtn:active{background:var(--accent-soft);color:var(--accent)}
+.speedval{
+  border:0;background:transparent;color:var(--ink);
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:12.5px;font-weight:500;letter-spacing:0;
+  padding:4px 4px;min-width:50px;
+}
+
+.seek{
+  -webkit-appearance:none;appearance:none;
+  display:block;width:100%;height:28px;margin:6px 0 0;
+  background:transparent;--p:0%;
+}
+.seek::-webkit-slider-runnable-track{
+  height:8px;border-radius:99px;
+  background:linear-gradient(to right, var(--accent) 0 var(--p), var(--track) var(--p) 100%);
+}
+.seek::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--card);border:2.5px solid var(--accent);
+  margin-top:-5px;
+  box-shadow:0 1px 5px rgba(0,0,0,.22);
+}
+.seek::-moz-range-track{height:8px;border-radius:99px;background:var(--track)}
+.seek::-moz-range-progress{height:8px;border-radius:99px;background:var(--accent)}
+.seek::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;
+  background:var(--card);border:2.5px solid var(--accent);
+}
+.seek:disabled{opacity:.45}
+
+.player__bottom{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:2px;padding-top:8px;border-top:1px solid var(--line);
+}
+.loopinfo{
+  font-size:11.5px;color:var(--ink-3);
+  font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:0;
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.loopbtns{display:flex;gap:5px;flex:0 0 auto}
+.ghost{
+  border:1px solid var(--line);background:transparent;color:var(--ink-2);
+  border-radius:9px;padding:5px 9px;font-size:12px;font-weight:650;
+  font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:0;
+}
+.ghost.is-on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ghost:disabled{opacity:.4}
+
+/* ---------- keys ---------- */
+.seg{
+  display:flex;gap:2px;padding:2px;border-radius:11px;background:var(--track);
+}
+.seg__btn{
+  border:0;background:transparent;color:var(--ink-2);
+  border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:650;
+  transition:background .15s, color .15s;
+}
+.seg__btn.is-on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+.tiles{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px 8px;
+  padding-top:9px;
+}
+@media (min-width:560px){
+  .tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+.tile{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;
+  padding:12px 2px 9px;
+  border-radius:14px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);
+  transition:transform .12s ease, background .15s, border-color .15s, color .15s;
+}
+.tile:active{transform:scale(.95)}
+.tile__root{
+  font-size:14.5px;font-weight:650;letter-spacing:-0.01em;line-height:1.1;
+  white-space:nowrap;
+}
+.tile__root i{font-style:normal;font-weight:500;font-size:.78em;color:var(--ink-3)}
+.tile__shift{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:10px;font-weight:500;color:var(--ink-3);letter-spacing:0;line-height:1;
+}
+.tile__badge{
+  position:absolute;top:-8px;left:50%;transform:translateX(-50%);
+  padding:2px 6px;border-radius:999px;
+  background:var(--ok);color:#fff;
+  font-size:9px;font-weight:750;letter-spacing:.01em;line-height:1.35;
+  white-space:nowrap;display:none;
+}
+.tile.is-orig .tile__badge{display:block}
+.tile.is-on{
+  background:var(--accent);border-color:var(--accent);color:var(--accent-ink);
+  box-shadow:0 10px 22px -14px var(--accent);
+}
+.tile.is-on .tile__root i{color:var(--accent-ink);opacity:.7}
+.tile.is-on .tile__shift{color:var(--accent-ink);opacity:.85}
+.tile.is-on .tile__badge{background:var(--card);color:var(--ok)}
+@media (prefers-color-scheme: dark){ .tile.is-on .tile__badge{color:var(--ok)} }
+
+.keys__foot{display:flex;justify-content:flex-end;margin-top:12px}
+.linkbtn{
+  border:0;background:transparent;color:var(--accent);
+  font-size:12.5px;font-weight:650;padding:4px 2px;
+}
+.linkbtn:disabled{color:var(--ink-3);cursor:default}
+
+/* ---------- instrument ---------- */
+.ins .seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.ins .seg__btn{min-width:0;min-height:40px;padding:8px 2px;font-size:14px}
+.ins__hint{margin:9px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.5}
+
+/* ---------- original key ---------- */
+.an{
+  border:1px solid var(--line);border-radius:14px;
+  padding:11px 12px;background:var(--card);
+}
+.an__main{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.an__main b{font-weight:750;color:var(--ink)}
+.an__bar{
+  height:4px;border-radius:99px;background:var(--track);
+  margin:8px 0 0;overflow:hidden;
+}
+.an__bar span{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--ok));
+  transition:width .35s ease;
+}
+.an__sub{margin-top:6px;font-size:11.5px;color:var(--ink-3);line-height:1.45}
+
+.fields{display:flex;gap:10px;margin-top:12px}
+.field{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.field > span{font-size:11.5px;font-weight:650;color:var(--ink-3)}
+.field select{
+  width:100%;
+  -webkit-appearance:none;appearance:none;
+  border:1px solid var(--line);border-radius:11px;
+  background-color:var(--card);color:var(--ink);
+  padding:9px 30px 9px 10px;
+  font-size:14px;font-weight:600;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink-3) 50%),
+    linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
+  background-position:calc(100% - 16px) calc(50% + 1px), calc(100% - 11px) calc(50% + 1px);
+  background-size:5px 5px, 5px 5px;
+  background-repeat:no-repeat;
+}
+.hint{margin:10px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.5}
+
+.cands{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.cand{
+  border:1px solid var(--line);background:transparent;
+  border-radius:999px;padding:5px 10px;
+  font-size:12px;font-weight:650;color:var(--ink-2);
+  display:inline-flex;align-items:baseline;gap:5px;
+}
+.cand b{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-weight:500;font-size:10.5px;opacity:.6;letter-spacing:0;
+}
+.cand.is-on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.cand.is-on b{opacity:.75}
+
+.foot{
+  margin:16px 4px 0;text-align:center;
+  font-size:11px;color:var(--ink-3);line-height:1.6;
+}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
+  transform:translate(-50%,14px);
+  max-width:min(88vw,420px);
+  padding:10px 16px;border-radius:14px;
+  background:rgba(24,22,32,.94);color:#fff;
+  font-size:13px;font-weight:550;line-height:1.4;text-align:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease;
+  z-index:50;
+}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:359px){
+  .player__top{gap:8px}
+  .playbtn{width:46px;height:46px}
+  .playbtn svg{width:19px;height:19px}
+  .player__time{font-size:11.5px}
+  .player__time b{font-size:12.5px}
+  .speedval{min-width:42px;font-size:12px}
+  .stepbtn{width:27px;height:27px}
+  .tile__root{font-size:13.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <h1>MR 키 체인저</h1>
+    <p class="hd__sub">조성으로 바로 바꿔 재생</p>
+  </header>
+
+  <main class="main">
+    <section class="card file is-empty" id="fileCard">
+      <p class="file__err" id="fileErr" hidden></p>
+      <p class="file__diag" id="fileDiag" hidden></p>
+      <div class="drop" id="dropZone">
+        <div class="drop__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>
+          </svg>
+        </div>
+        <p class="drop__lead">MR 파일을 불러오세요</p>
+        <p class="drop__sub">MP3 · WAV · M4A · AAC · FLAC · OGG</p>
+        <button class="btn btn--primary" id="pickBtn" type="button">파일 선택</button>
+        <input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" hidden>
+      </div>
+      <div class="file__loading" id="fileLoading" hidden>
+        <div class="spin" aria-hidden="true"></div>
+        <p id="loadingText">불러오는 중…</p>
+      </div>
+      <div class="file__loaded" id="fileLoaded" hidden>
+        <div class="file__meta">
+          <div class="file__name" id="fileName">—</div>
+          <div class="file__detail" id="fileDetail">—</div>
+        </div>
+        <button class="btn btn--ghost" id="changeBtn" type="button">다른 파일</button>
+      </div>
+    </section>
+
+    <div class="col cols-left">
+      <section class="card hero">
+        <div class="hero__label" id="heroLabel">현재 조성</div>
+        <div class="keyline">
+          <span class="keyline__root" id="heroRoot">C</span>
+          <span class="keyline__mode" id="heroMode">메이저</span>
+        </div>
+        <div class="pills">
+          <span class="pill pill--mono" id="diffPill">0반음</span>
+          <span class="pill pill--ghost" id="origPill">원곡 C 메이저</span>
+          <span class="pill pill--ghost" id="concertPill" hidden>실음 C 메이저</span>
+        </div>
+        <p class="hero__sub" id="heroSub">파일을 불러오면 원곡 조성을 분석해 원곡 키로 시작합니다.</p>
+      </section>
+
+      <section class="card player">
+        <div class="player__top">
+          <button class="playbtn" id="playBtn" type="button" aria-label="재생" disabled>
+            <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6l11-6.8z"/></svg>
+          </button>
+          <div class="player__time">
+            <b id="posTime">0:00</b><span>/</span><span id="durTime">0:00</span>
+          </div>
+          <div class="player__spacer"></div>
+          <div class="speed">
+            <button class="stepbtn" id="tempoDown" type="button" aria-label="속도 느리게">−</button>
+            <button class="speedval" id="tempoVal" type="button" aria-label="속도, 눌러서 1.00배속으로">1.00×</button>
+            <button class="stepbtn" id="tempoUp" type="button" aria-label="속도 빠르게">+</button>
+          </div>
+        </div>
+        <input class="seek" id="seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="재생 위치" disabled>
+        <div class="player__bottom">
+          <div class="loopinfo" id="loopInfo">구간 반복 없음</div>
+          <div class="loopbtns">
+            <button class="ghost" id="loopA" type="button" aria-label="반복 시작점 A 설정">A</button>
+            <button class="ghost" id="loopB" type="button" aria-label="반복 끝점 B 설정">B</button>
+            <button class="ghost" id="loopClear" type="button" aria-label="구간 반복 해제" disabled>해제</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col cols-right">
+      <section class="card ins">
+        <div class="cardhead">
+          <h2>내 악기 키</h2>
+        </div>
+        <div class="seg" role="group" aria-label="악기 키" id="insSeg">
+        </div>
+        <p class="ins__hint" id="insHint">예) 오카리나 C·G·F관 · 클라리넷·트럼펫·테너 색소폰 B♭ · 알토 색소폰 E♭ · 호른 F · 알토 플루트 G. 고른 악기 기준(악보에 적힌 음)으로 조성을 보여 줍니다.</p>
+      </section>
+
+      <section class="card keys">
+        <div class="cardhead">
+          <h2>조성 선택</h2>
+          <div class="seg" role="group" aria-label="조성 모드">
+            <button class="seg__btn is-on" type="button" data-mode="major" aria-pressed="true">메이저</button>
+            <button class="seg__btn" type="button" data-mode="minor" aria-pressed="false">마이너</button>
+          </div>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <div class="keys__foot">
+          <button class="linkbtn" id="resetKey" type="button">원곡 키로 되돌리기</button>
+        </div>
+      </section>
+
+      <section class="card orig">
+        <div class="cardhead">
+          <h2>원곡 키</h2>
+        </div>
+        <div class="an">
+          <div class="an__main" id="anMain">파일을 불러오면 자동으로 분석합니다</div>
+          <div class="an__bar"><span id="anBar"></span></div>
+          <div class="an__sub" id="anSub"></div>
+          <div class="cands" id="cands"></div>
+        </div>
+        <div class="fields">
+          <label class="field">
+            <span>조성</span>
+            <select id="origRoot" aria-label="원곡 조성"></select>
+          </label>
+          <label class="field">
+            <span>모드</span>
+            <select id="origMode" aria-label="원곡 모드">
+              <option value="major">메이저</option>
+              <option value="minor">마이너</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint">조성 이름은 모두 내 악기 기준입니다. 분석이 틀렸다면 위 후보를 누르거나 원곡 키를 직접 골라 주세요. 조성 차이는 원곡 키를 기준으로 계산됩니다.</p>
+      </section>
+    </div>
+  </main>
+
+  <p class="foot">원곡 키에서는 원본 그대로 재생됩니다 · 재생 속도를 바꾸지 않고 음정만 바뀝니다<br>음악 파일은 기기 안에서만 처리됩니다 · <a href="privacy.html" style="color:inherit">개인정보처리방침</a></p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     DSP 코어 (Peak Phase-Locking Phase Vocoder + 큐빅 리샘플링)
+     - 피치(조성)와 템포를 독립적으로 제어
+     - 피크 위상 고정으로 다성부 화음의 위상 불일치·깨짐을 억제
+     - AudioWorklet 과 ScriptProcessor 양쪽에서 같은 코드를 쓴다.
+       (worklet 모듈은 이 함수의 source 를 그대로 옮겨 만든다)
+     - AudioWorkletGlobalScope 에서도 돌 수 있도록 DOM/클로저 의존 없음
+     ========================================================= */
+  /* #region MRCore */
+  function MRCore(rate, post) {
+    /* ===== Peak Phase-Locking Phase Vocoder (Laroche & Dolson) =====
+       - N=2048 분석/합성 FFT, Hs=512 (75% 오버랩), sqrt(hann) 창 → COLA 합 2.0
+       - 스테레오를 하나의 복소 FFT 로 패킹 (re=L, im=R) → 정/역방향 각 1회
+       - 피크 빈에서만 위상 누적, 주변 빈은 피크와 같은 위상 회전을 받는다
+         (빈마다 합성 위상 누적값을 따로 들고 있어 피크가 옮겨가도 위상이 끊기지 않음)
+       - 스트레치 배율 = pitch/tempo, 출력단 큐빅 리샘플(pitch)로
+         최종 피치 pitch · 템포 tempo 를 정확히 맞춘다
+       - 0반음 & 1.00× 는 원본 그대로 바이패스
+       AudioWorkletGlobalScope 에서도 돌 수 있도록 DOM 의존 없음. */
+    var N = 2048, HOP = 512, RING = 8 * HOP, POOL = 16384;
+    var HALF = N >> 1;
+    var TWO_PI = Math.PI * 2, WK = TWO_PI / N;
+    var self = this;
+    var i, k, c, n;
+
+    /* --- sqrt(hann) 창 (분석·합성 곱 = hann, 75% 겹침 COLA 합 = 2.0) --- */
+    var WIN = new Float64Array(N);
+    for (i = 0; i < N; i++) WIN[i] = Math.sqrt(0.5 - 0.5 * Math.cos(TWO_PI * i / N));
+
+    /* --- 크기 2048 radix-2 FFT (비트 반전 + 트위들 테이블) --- */
+    var REV = new Uint16Array(N);
+    var bits = 0;
+    while ((1 << bits) < N) bits++;
+    for (i = 0; i < N; i++) {
+      var rv = 0, xv = i;
+      for (k = 0; k < bits; k++) { rv = (rv << 1) | (xv & 1); xv >>= 1; }
+      REV[i] = rv;
+    }
+    var COS = new Float64Array(HALF), SIN = new Float64Array(HALF);
+    for (i = 0; i < HALF; i++) {
+      COS[i] = Math.cos(TWO_PI * i / N);
+      SIN[i] = Math.sin(TWO_PI * i / N);
+    }
+
+    function fft(re, im, inverse) {
+      var a, b, j, sz, half, step, idx, wr, wi, tr, ti, p1, p2, s;
+      for (a = 0; a < N; a++) {
+        b = REV[a];
+        if (b > a) {
+          tr = re[a]; re[a] = re[b]; re[b] = tr;
+          tr = im[a]; im[a] = im[b]; im[b] = tr;
+        }
+      }
+      for (sz = 2; sz <= N; sz <<= 1) {
+        half = sz >> 1;
+        step = N / sz;
+        for (a = 0; a < N; a += sz) {
+          for (j = 0; j < half; j++) {
+            idx = j * step;
+            wr = COS[idx];
+            wi = inverse ? SIN[idx] : -SIN[idx];
+            p1 = a + j;
+            p2 = p1 + half;
+            tr = re[p2] * wr - im[p2] * wi;
+            ti = re[p2] * wi + im[p2] * wr;
+            re[p2] = re[p1] - tr;
+            im[p2] = im[p1] - ti;
+            re[p1] += tr;
+            im[p1] += ti;
+          }
+        }
+      }
+      if (inverse) {
+        s = 1 / N;
+        for (a = 0; a < N; a++) { re[a] *= s; im[a] *= s; }
+      }
+    }
+
+    /* --- 작업 버퍼 --- */
+    var zRe = new Float64Array(N), zIm = new Float64Array(N);            /* FFT 입출력 겸용 */
+    var cRe = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];  /* 채널별 분석 스펙트럼 */
+    var cIm = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];
+    var anaPha = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];   /* 현재 분석 위상 */
+    var prePha = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];   /* 직전 분석 위상 */
+    var synPha = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];   /* 빈별 합성 위상 누적 */
+    var oRe = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];  /* 합성 스펙트럼 */
+    var oIm = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];
+    var PW = new Float64Array(HALF + 1);
+    var pkBin = [new Int32Array(HALF + 2), new Int32Array(HALF + 2)];
+    var pkC = [new Float64Array(HALF + 2), new Float64Array(HALF + 2)];
+    var pkS = [new Float64Array(HALF + 2), new Float64Array(HALF + 2)];
+    var pkTh = [new Float64Array(HALF + 2), new Float64Array(HALF + 2)];
+
+    this.sampleRate = (rate > 0) ? rate : 44100;
+    this.post = (typeof post === 'function') ? post : function () {};
+    this.ch = [];
+    this.len = 0;
+    this.playing = false;
+    this.pos = 0;
+    this.prev = 0;
+    this.pitch = 1;
+    this.tempo = 1;
+    this.loopA = -1;
+    this.loopB = -1;
+    this.fresh = true;          /* 위상 기준이 없음 (첫 프레임 / 시크 / 루프 점프) */
+    this.acc = [];              /* OLA 누적 버퍼 (채널별 N) */
+    this.ring = [new Float32Array(RING), new Float32Array(RING)];
+    this.rHead = 0;
+    this.rCount = 0;
+    this.reportAcc = 0;
+    this.ended = false;
+    this.stretchDone = false;
+    this.poolL = new Float32Array(POOL);
+    this.poolR = new Float32Array(POOL);
+    this.poolLen = 0;
+    this.poolFrac = 0;
+
+    function tailGain(x, len) {
+      var r = (len - x) / 512;
+      return r <= 0 ? 0 : (r >= 1 ? 1 : r);
+    }
+
+    function cubicAt(d, x) {
+      var ln = d.length;
+      var i1 = Math.floor(x);
+      if (i1 < 0 || i1 >= ln) return 0;
+      if (i1 === ln - 1) return d[i1];
+      var f = x - i1;
+      var i0 = i1 > 0 ? i1 - 1 : 0;
+      var i2 = i1 + 1;
+      var i3 = i1 + 2 < ln ? i1 + 2 : ln - 1;
+      var a = d[i0], b = d[i1], cc = d[i2], e = d[i3];
+      var f2 = f * f, f3 = f2 * f;
+      return b + 0.5 * (cc - a) * f + 0.5 * (2 * a - 5 * b + 4 * cc - e) * f2 + 0.5 * (3 * (b - cc) + e - a) * f3;
+    }
+
+    /* 스트레치 누적 버퍼 안에서의 큐빅 보간 (0 <= x <= last) */
+    function cubicPool(d, x, last) {
+      if (x >= last) return d[last];
+      if (x < 0) x = 0;
+      var i1 = x | 0;
+      var f = x - i1;
+      var i0 = i1 > 0 ? i1 - 1 : 0;
+      var i2 = i1 + 1 <= last ? i1 + 1 : last;
+      var i3 = i1 + 2 <= last ? i1 + 2 : last;
+      var a = d[i0], b = d[i1], cc = d[i2], e = d[i3];
+      var f2 = f * f, f3 = f2 * f;
+      return b + 0.5 * (cc - a) * f + 0.5 * (2 * a - 5 * b + 4 * cc - e) * f2 + 0.5 * (3 * (b - cc) + e - a) * f3;
+    }
+
+    /* 부드러운 [-1, 1] 클램프 (0.97 위쪽은 소프트 니) */
+    function softClip(v) {
+      var a = v < 0 ? -v : v;
+      if (a <= 0.97) return v;
+      var s = v < 0 ? -1 : 1;
+      var t = (a - 0.97) / 0.03;
+      if (t > 1) t = 1;
+      return s * (0.97 + 0.03 * (1 - (1 - t) * (1 - t)));
+    }
+
+    this.resetAcc = function () {
+      for (var ci = 0; ci < self.acc.length; ci++) self.acc[ci].fill(0);
+    };
+
+    this.clearQueue = function () {
+      self.rHead = 0;
+      self.rCount = 0;
+      self.poolLen = 0;
+      self.poolFrac = 0;
+    };
+
+    /* 위상 추적 상태 초기화 (로드·시크 시) */
+    this.resetPhase = function () {
+      for (var ci = 0; ci < 2; ci++) {
+        anaPha[ci].fill(0); prePha[ci].fill(0); synPha[ci].fill(0);
+      }
+      self.fresh = true;
+    };
+
+    /* 스트레치 파이프라인 전체 초기화 */
+    this.resetStretch = function () {
+      self.clearQueue();
+      self.acc = [new Float64Array(N), new Float64Array(N)];
+      self.resetPhase();
+    };
+
+    this.handle = function (m) {
+      if (!m) return;
+      if (m.type === 'load') {
+        self.ch = m.channels || [];
+        self.len = m.length || 0;
+        self.pos = 0;
+        self.prev = 0;
+        self.reportAcc = 0;
+        self.ended = false;
+        self.stretchDone = false;
+        self.playing = false;
+        self.resetStretch();
+        self.post({ type: 'loaded' });
+      } else if (m.type === 'params') {
+        self.pitch = (m.pitch > 0) ? m.pitch : 1;
+        self.tempo = (m.tempo > 0) ? m.tempo : 1;
+      } else if (m.type === 'play') {
+        if (self.len > 0) {
+          if (self.ended) {
+            self.ended = false;
+            self.pos = 0;
+            self.prev = 0;
+            self.stretchDone = false;
+            self.resetStretch();
+          }
+          self.playing = true;
+          self.post({ type: 'state', playing: true });
+        }
+      } else if (m.type === 'pause') {
+        self.playing = false;
+        self.post({ type: 'state', playing: false, t: self.prev / self.sampleRate });
+      } else if (m.type === 'seek') {
+        var p = Math.max(0, Math.min(self.len, m.pos));
+        self.pos = p;
+        self.prev = p;
+        self.ended = false;
+        self.stretchDone = false;
+        self.resetStretch();
+        self.post({ type: 'state', playing: self.playing, t: p / self.sampleRate });
+      } else if (m.type === 'loop') {
+        self.loopA = (typeof m.a === 'number' && m.a >= 0) ? m.a : -1;
+        self.loopB = (typeof m.b === 'number' && m.b > 0) ? m.b : -1;
+      }
+    };
+
+    /* ===== 원본 바이패스 (0반음 · 1.00×) ===== */
+    function bypassHop() {
+      if (!self.ch.length || !self.len) return false;
+      if (self.loopB > 0 && self.pos >= self.loopB) {
+        self.pos = (self.loopA >= 0) ? self.loopA : 0;
+        self.prev = self.pos;
+      }
+      if (self.pos >= self.len - 1) return false;
+      var nch = self.ch.length;
+      var base = self.pos;
+      var src, out, w, x;
+      for (c = 0; c < nch; c++) {
+        src = self.ch[c];
+        out = self.ring[c];
+        w = (self.rHead + self.rCount) % RING;
+        for (k = 0; k < HOP; k++) {
+          x = base + k;
+          out[w] = (x < self.len) ? cubicAt(src, x) * tailGain(x, self.len) : 0;
+          w++;
+          if (w === RING) w = 0;
+        }
+      }
+      if (nch === 1) {
+        w = (self.rHead + self.rCount) % RING;
+        for (k = 0; k < HOP; k++) {
+          self.ring[1][w] = self.ring[0][w];
+          w++;
+          if (w === RING) w = 0;
+        }
+      }
+      self.rCount += HOP;
+      self.pos = base + HOP;
+      self.prev = self.pos;
+      self.reportAcc += HOP;
+      if (self.reportAcc >= 4096) {
+        self.reportAcc = 0;
+        self.post({ type: 'pos', t: self.prev / self.sampleRate });
+      }
+      return true;
+    }
+
+    /* ===== 한 프레임: 시간 스트레치 후 pool 에 HOP 샘플 추가 ===== */
+    function stretchFrame() {
+      var stretch = self.pitch / self.tempo;
+      if (!(stretch > 0.05)) stretch = 1;
+      if (stretch > 8) stretch = 8;
+      var Ha = HOP / stretch;                 /* 분석 홉 (소수 가능) */
+      var len = self.len;
+
+      if (self.loopB > 0 && self.pos >= self.loopB) {
+        self.pos = (self.loopA >= 0) ? self.loopA : 0;
+        self.prev = self.pos;
+        self.fresh = true;                    /* 점프 후 위상 기준 재설정 */
+      }
+      var start = Math.round(self.pos);
+      var nch = self.ch.length;
+      var srcL = self.ch[0];
+      var srcR = (nch > 1) ? self.ch[1] : self.ch[0];
+      var w, x, v, k2, zr, zi, cr, ci, dr, di;
+
+      /* 1) 분석 프레임 (sqrt-hann) */
+      for (n = 0; n < N; n++) {
+        x = start + n;
+        if (x >= 0 && x < len) {
+          w = WIN[n] * tailGain(x, len);
+          zRe[n] = srcL[x] * w;
+          zIm[n] = srcR[x] * w;
+        } else {
+          zRe[n] = 0;
+          zIm[n] = 0;
+        }
+      }
+      fft(zRe, zIm, false);
+
+      /* 2) 스테레오 언패킹: Z = L + jR → X_L, X_R (위상도 함께 계산) */
+      for (k = 0; k <= HALF; k++) {
+        k2 = (k === 0) ? 0 : (N - k);
+        zr = zRe[k]; zi = zIm[k];
+        cr = zRe[k2]; ci = -zIm[k2];
+        dr = zr - cr; di = zi - ci;
+        var xlr = 0.5 * (zr + cr), xli = 0.5 * (zi + ci);
+        var xrr = 0.5 * di, xri = -0.5 * dr;
+        cRe[0][k] = xlr; cIm[0][k] = xli;
+        cRe[1][k] = xrr; cIm[1][k] = xri;
+        anaPha[0][k] = Math.atan2(xli, xlr);
+        anaPha[1][k] = Math.atan2(xri, xrr);
+      }
+
+      /* 3) 채널별 피크 위상 고정 */
+      for (c = 0; c < 2; c++) {
+        var ar = cRe[c], ai = cIm[c];
+        var ph = anaPha[c], pph = prePha[c], sa = synPha[c];
+        var orr = oRe[c], oii = oIm[c];
+        var pb = pkBin[c], pc = pkC[c], ps = pkS[c], pt = pkTh[c];
+        var npk = 0, q, pk, pw, maxPw = 0;
+
+        for (k = 0; k <= HALF; k++) {
+          pw = ar[k] * ar[k] + ai[k] * ai[k];
+          PW[k] = pw;
+          if (pw > maxPw) maxPw = pw;
+        }
+
+        if (maxPw > 1e-14) {
+          var floorP = maxPw * 1e-6;        /* −60dB 아래는 피크로 세지 않음 */
+          for (k = 1; k < HALF; k++) {
+            pw = PW[k];
+            if (pw <= floorP) continue;
+            if (pw > PW[k - 1] && pw >= PW[k + 1]) pb[npk++] = k;
+          }
+          if (npk === 0) {
+            var bestK = 0, bestV = -1;
+            for (k = 0; k <= HALF; k++) { if (PW[k] > bestV) { bestV = PW[k]; bestK = k; } }
+            pb[npk++] = bestK;
+          }
+        }
+
+        /* 피크별 위상 회전량: 피크 빈에서만 진짜 주파수를 추정해 누적 */
+        for (q = 0; q < npk; q++) {
+          pk = pb[q];
+          var th = 0;
+          if (!self.fresh) {
+            var dlt = ph[pk] - pph[pk] - WK * pk * Ha;
+            dlt -= TWO_PI * Math.round(dlt / TWO_PI);
+            var trueFreq = WK * pk + dlt / Ha;
+            th = sa[pk] + HOP * trueFreq - ph[pk];
+          } else {
+            sa[pk] = ph[pk];
+          }
+          pc[q] = Math.cos(th);
+          ps[q] = Math.sin(th);
+          pt[q] = th;
+        }
+
+        /* 영역(가장 가까운 피크)별 같은 회전 + 빈별 합성 위상 누적 */
+        if (npk === 0) {
+          for (k = 0; k <= HALF; k++) { orr[k] = 0; oii[k] = 0; sa[k] = ph[k]; }
+        } else {
+          q = 0;
+          var qc = pc[0], qs = ps[0], qt = pt[0];
+          for (k = 0; k <= HALF; k++) {
+            while (q + 1 < npk && k > ((pb[q] + pb[q + 1]) >> 1)) {
+              q++;
+              qc = pc[q];
+              qs = ps[q];
+              qt = pt[q];
+            }
+            v = ar[k];
+            var vi = ai[k];
+            orr[k] = v * qc - vi * qs;
+            oii[k] = v * qs + vi * qc;
+            var syn = ph[k] + qt;
+            sa[k] = syn - TWO_PI * Math.round(syn / TWO_PI);
+          }
+        }
+        /* DC · Nyquist 는 실수로 고정 */
+        orr[0] = ar[0]; oii[0] = 0; sa[0] = ph[0];
+        orr[HALF] = ar[HALF]; oii[HALF] = 0; sa[HALF] = ph[HALF];
+      }
+
+      /* 4) 합성 스펙트럼을 다시 하나의 복소 스펙트럼으로 패킹 */
+      for (k = 0; k <= HALF; k++) {
+        var lr = oRe[0][k], li = oIm[0][k];
+        var rr = oRe[1][k], ri = oIm[1][k];
+        if (k === 0 || k === HALF) {
+          zRe[k] = lr;
+          zIm[k] = rr;
+        } else {
+          zRe[k] = lr - ri;
+          zIm[k] = li + rr;
+          zRe[N - k] = lr + ri;
+          zIm[N - k] = rr - li;
+        }
+      }
+      fft(zRe, zIm, true);
+
+      /* 5) OLA (합성 창 + 0.5 스케일) → pool 로 HOP 샘플 */
+      var accL = self.acc[0], accR = self.acc[1];
+      for (n = 0; n < N; n++) {
+        var ww = WIN[n] * 0.5;
+        accL[n] += zRe[n] * ww;
+        accR[n] += zIm[n] * ww;
+      }
+      var pl = self.poolL, pr2 = self.poolR, base = self.poolLen;
+      for (n = 0; n < HOP; n++) {
+        pl[base + n] = accL[n];
+        pr2[base + n] = accR[n];
+      }
+      self.poolLen = base + HOP;
+      accL.copyWithin(0, HOP);
+      accL.fill(0, N - HOP, N);
+      accR.copyWithin(0, HOP);
+      accR.fill(0, N - HOP, N);
+
+      /* 6) 다음 프레임용 분석 위상 보관 */
+      for (c = 0; c < 2; c++) {
+        prePha[c].set(anaPha[c]);
+      }
+
+      self.prev = start;
+      self.pos += Ha;
+      self.fresh = false;
+      if (self.pos >= self.len + N) self.stretchDone = true;
+    }
+
+    /* ===== 스트레치 스트림을 pitch 배율로 리샘플해 ring 에 HOP 샘플 ===== */
+    function produceHop() {
+      if (!self.ch.length || !self.len) return false;
+      var pitch = self.pitch;
+      if (!(pitch > 0.05)) pitch = 1;
+      if (pitch > 8) pitch = 8;
+      var need = self.poolFrac + HOP * pitch + 4;
+      var guard = 0;
+      while (self.poolLen < need && !self.stretchDone && guard++ < 64) {
+        if (self.poolLen + N > POOL) break;
+        stretchFrame();
+      }
+      if (self.poolLen < 2) return false;
+
+      var pl = self.poolL, pr = self.poolR;
+      var last = self.poolLen - 1;
+      var frac = self.poolFrac;
+      var w = (self.rHead + self.rCount) % RING;
+      var outL = self.ring[0], outR = self.ring[1];
+      for (n = 0; n < HOP; n++) {
+        outL[w] = softClip(cubicPool(pl, frac, last));
+        outR[w] = softClip(cubicPool(pr, frac, last));
+        frac += pitch;
+        w++;
+        if (w === RING) w = 0;
+      }
+      self.poolFrac = frac;
+      self.rCount += HOP;
+
+      /* 소비한 정수 구간 정리 */
+      var cut = Math.floor(self.poolFrac);
+      if (cut > 0) {
+        if (cut > self.poolLen) cut = self.poolLen;
+        pl.copyWithin(0, cut, self.poolLen);
+        pr.copyWithin(0, cut, self.poolLen);
+        self.poolLen -= cut;
+        self.poolFrac -= cut;
+      }
+
+      self.reportAcc += HOP;
+      if (self.reportAcc >= 4096) {
+        self.reportAcc = 0;
+        self.post({ type: 'pos', t: self.prev / self.sampleRate });
+      }
+      return true;
+    }
+
+    this.renderHop = function () {
+      if (!self.ch.length || !self.len) return false;
+      var p = self.pitch;
+      var t = self.tempo;
+      if (p === 1 && t === 1) return bypassHop();
+      return produceHop();
+    };
+
+    /* Render into the given output channel buffers (array of Float32Array). */
+    this.process = function (chans) {
+      if (!chans || !chans.length) return true;
+      var L = chans[0];
+      if (!L) return true;
+      var R = chans.length > 1 ? chans[1] : null;
+      var cnt = L.length;
+      L.fill(0);
+      if (R) R.fill(0);
+      if (!self.playing) return true;
+      var ii = 0, guard = 0;
+      while (ii < cnt) {
+        if (self.rCount === 0) {
+          guard = 0;
+          while (self.rCount < HOP * 2 && !self.ended && guard++ < 12) {
+            if (!self.renderHop()) self.ended = true;
+          }
+          if (self.rCount === 0) {
+            if (self.ended) {
+              self.playing = false;
+              self.post({ type: 'ended' });
+            }
+            return true;
+          }
+        }
+        var take = Math.min(cnt - ii, self.rCount);
+        var s0 = self.rHead;
+        var first = Math.min(take, RING - s0);
+        if (first > 0) {
+          L.set(self.ring[0].subarray(s0, s0 + first), ii);
+          if (R) R.set(self.ring[1].subarray(s0, s0 + first), ii);
+        }
+        if (first < take) {
+          L.set(self.ring[0].subarray(0, take - first), ii + first);
+          if (R) R.set(self.ring[1].subarray(0, take - first), ii + first);
+        }
+        self.rHead = (s0 + take) % RING;
+        self.rCount -= take;
+        ii += take;
+      }
+      return true;
+    };
+  }
+  /* #endregion MRCore */
+
+  /* =========================================================
+     엔진 1 — AudioWorklet 모듈 source
+     MRCore 의 source 를 그대로 옮겨 워클릿 안에서 같은 DSP 를 돌린다.
+     ========================================================= */
+  function buildWorkletCode() {
+    return [
+      "'use strict';",
+      "var MRCore = " + MRCore.toString() + ";",
+      "class MRKeyProcessor extends AudioWorkletProcessor {",
+      "  constructor() {",
+      "    super();",
+      "    var self = this;",
+      "    this.core = new MRCore(sampleRate, function (m) { self.port.postMessage(m); });",
+      "    this.port.onmessage = function (ev) { self.core.handle(ev.data); };",
+      "  }",
+      "  process(inputs, outputs) {",
+      "    return this.core.process(outputs[0]);",
+      "  }",
+      "}",
+      "registerProcessor('mr-key', MRKeyProcessor);"
+    ].join('\n');
+  }
+
+  /* =========================================================
+     엔진 2 — ScriptProcessorNode 폴백 (메인스레드)
+     AudioWorkletNode 와 같은 port.postMessage / onmessage 모양으로 감싼다.
+     ========================================================= */
+  /* #region ScriptProcEngine */
+  function ScriptProcEngine(c, bufferSize, inputChannels) {
+    var self = this;
+    this.kind = 'scriptprocessor';
+    this.ctx = c;
+    this.dead = false;
+    this.port = {
+      onmessage: null,
+      postMessage: function (m) { self.core.handle(m); }
+    };
+    this.core = new MRCore(c.sampleRate, function (m) { self.emit(m); });
+    var sp = c.createScriptProcessor(bufferSize, inputChannels, 2);
+    if (!sp) throw new Error('createScriptProcessor 반환값 없음');
+    this.sp = sp;
+    sp.onaudioprocess = function (ev) { self.onAudio(ev); };
+    sp.connect(c.destination);
+  }
+  ScriptProcEngine.prototype.emit = function (m) {
+    var h = this.port.onmessage;
+    if (!h) return;
+    try { h({ data: m }); } catch (e) {}
+  };
+  ScriptProcEngine.prototype.onAudio = function (ev) {
+    if (this.dead) return;
+    var ob = ev && ev.outputBuffer;
+    if (!ob) return;
+    var n = ob.numberOfChannels || 1;
+    var chans = [];
+    for (var i = 0; i < n; i++) chans.push(ob.getChannelData(i));
+    this.core.process(chans);
+  };
+  ScriptProcEngine.prototype.connect = function (dest) { return this.sp.connect(dest); };
+  ScriptProcEngine.prototype.dispose = function () {
+    this.dead = true;
+    try { this.sp.onaudioprocess = null; } catch (e) {}
+    try { this.sp.disconnect(); } catch (e) {}
+  };
+  /* #endregion ScriptProcEngine */
+
+  /* =========================================================
+     상수
+     ========================================================= */
+  var NAMES = [
+    ['C'], ['C#', 'Db'], ['D'], ['D#', 'Eb'], ['E'], ['F'],
+    ['F#', 'Gb'], ['G'], ['G#', 'Ab'], ['A'], ['A#', 'Bb'], ['B']
+  ];
+  var MODE_LABEL = { major: '메이저', minor: '마이너' };
+  var INS_LABEL = { 0: 'C', 1: 'D♭', 2: 'D', 3: 'E♭', 4: 'E', 5: 'F', 6: 'F♯', 7: 'G', 8: 'A♭', 9: 'A', 10: 'B♭', 11: 'B' };
+  var INTERVALS = ['', '단2도', '장2도', '단3도', '장3도', '완전4도', '증4도'];
+  var STAGE_MSG = {
+    read: '파일을 읽지 못했습니다. 다른 파일을 선택해 주세요.',
+    decode: '이 파일은 재생할 수 없습니다. MP3 · WAV · M4A 파일을 선택해 주세요.',
+    engine: '재생 엔진을 시작하지 못했습니다. 앱을 완전히 닫았다가 다시 열어 주세요.'
+  };
+
+  var KS_MAJOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+  var KS_MINOR = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+
+  /* =========================================================
+     상태
+     ========================================================= */
+  var state = {
+    duration: 0,
+    fileName: '',
+    detail: '',
+    origRoot: 0,
+    origMode: 'major',
+    targetRoot: 0,
+    targetMode: 'major',
+    auto: null,
+    hasAudio: false,
+    bytes: 0,
+    tempo: 1,
+    playing: false,
+    pos: 0,
+    loopA: null,
+    loopB: null,
+    instr: 0
+  };
+
+  var ctx = null;
+  var node = null;
+  var engineKind = '';          /* 'audioworklet' | 'scriptprocessor' */
+  var enginePromise = null;
+  var workletBroken = false;    /* 워클릿이 한 번 실패하면 다음부터 호환 모드 */
+  var loadSeq = 0;
+  var CANCEL = { cancel: true };
+  var seeking = false;
+
+  /* =========================================================
+     DOM
+     ========================================================= */
+  function $(id) { return document.getElementById(id); }
+  var elFileCard = $('fileCard');
+  var elDrop = $('dropZone');
+  var elFileEmpty = $('dropZone');
+  var elLoading = $('fileLoading');
+  var elLoaded = $('fileLoaded');
+  var elLoadingText = $('loadingText');
+  var elFileErr = $('fileErr');
+  var elFileDiag = $('fileDiag');
+  var elFileInput = $('fileInput');
+  var elPlay = $('playBtn');
+  var elPlayIcon = $('playIcon');
+  var elPos = $('posTime');
+  var elDur = $('durTime');
+  var elSeek = $('seek');
+  var elTempoVal = $('tempoVal');
+  var elLoopInfo = $('loopInfo');
+  var elLoopA = $('loopA');
+  var elLoopB = $('loopB');
+  var elLoopClear = $('loopClear');
+  var elTiles = $('tiles');
+  var elHeroRoot = $('heroRoot');
+  var elHeroMode = $('heroMode');
+  var elDiffPill = $('diffPill');
+  var elOrigPill = $('origPill');
+  var elHeroSub = $('heroSub');
+  var elResetKey = $('resetKey');
+  var elAnMain = $('anMain');
+  var elAnBar = $('anBar');
+  var elAnSub = $('anSub');
+  var elCands = $('cands');
+  var elOrigRoot = $('origRoot');
+  var elOrigMode = $('origMode');
+  var elToast = $('toast');
+
+  /* =========================================================
+     유틸
+     ========================================================= */
+  function fmtTime(s) {
+    if (!isFinite(s) || s < 0) s = 0;
+    var m = Math.floor(s / 60);
+    var sec = Math.floor(s % 60);
+    return m + ':' + (sec < 10 ? '0' + sec : String(sec));
+  }
+  function fmtRate(sr) {
+    if (!sr) return '';
+    return (Math.round(sr / 100) / 10).toFixed(1).replace(/\.0$/, '') + 'kHz';
+  }
+  function fmtBytes(n) {
+    if (typeof n !== 'number' || !isFinite(n) || n <= 0) return '0 B';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  /* 실음(콘서트) → 악기 기준 표기음 */
+  function wRoot(root) { return (root - state.instr + 24) % 12; }
+  function keyLabel(root) { return NAMES[root].join('/'); }
+  function wLabel(root) { return keyLabel(wRoot(root)); }
+  function keyLabelHtml(root) {
+    var n = NAMES[root];
+    return n.length > 1
+      ? n[0] + '<i>/' + n[1] + '</i>'
+      : n[0];
+  }
+  function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+  function describeError(err) {
+    if (!err) return '알 수 없는 오류';
+    if (err.__described) return err.__described;
+    var name = err.name || (err.constructor && err.constructor.name) || 'Error';
+    var msg = err.message || '';
+    if (!msg || msg === name) {
+      try { msg = String(err); } catch (e) { msg = ''; }
+    }
+    return name + (msg ? ': ' + msg : '');
+  }
+
+  /* 단계(read / decode / engine)를 붙인 오류. 화면에는 message, 진단줄에는 detail. */
+  function stageError(stage, detail, customMsg) {
+    var e = new Error(customMsg || STAGE_MSG[stage] || '오류가 발생했습니다.');
+    e.stage = stage;
+    if (detail) e.detail = detail;
+    return e;
+  }
+  function asStage(err, stage) {
+    if (err && err.stage) return err;
+    return stageError(stage, describeError(err));
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('is-on');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('is-on'); }, 2600);
+  }
+
+  function store(key, val) {
+    try { localStorage.setItem(key, String(val)); } catch (e) {}
+  }
+  function restore() {
+    try {
+      var r = parseInt(localStorage.getItem('mrkc.root'), 10);
+      if (r >= 0 && r < 12) { state.targetRoot = r; state.origRoot = r; }
+      var m = localStorage.getItem('mrkc.mode');
+      if (m === 'major' || m === 'minor') { state.targetMode = m; state.origMode = m; }
+      var ins = parseInt(localStorage.getItem('mrkc.ins'), 10);
+      if (INS_LABEL.hasOwnProperty(ins)) state.instr = ins;
+      var t = parseFloat(localStorage.getItem('mrkc.tempo'));
+      if (t >= 0.75 && t <= 1.25) state.tempo = Math.round(t * 100) / 100;
+    } catch (e) {}
+  }
+
+  /* =========================================================
+     조성 계산
+     ========================================================= */
+  function relativeRoot() {
+    return state.origMode === 'major'
+      ? (state.origRoot + 9) % 12
+      : (state.origRoot + 3) % 12;
+  }
+  function isRelativeTarget() {
+    if (!state.hasAudio) return false;
+    if (state.targetMode === state.origMode) return false;
+    return state.targetRoot === relativeRoot();
+  }
+  function semitoneFor(root, mode) {
+    if (state.hasAudio && mode !== state.origMode) {
+      var rel = state.origMode === 'major' ? (state.origRoot + 9) % 12 : (state.origRoot + 3) % 12;
+      if (root === rel) return 0;   /* 나란한조: 같은 음, 이동 없음 */
+    }
+    var d = (root - state.origRoot + 12) % 12;
+    if (d > 6) d -= 12;
+    return d;
+  }
+  function shiftSemis() {
+    return semitoneFor(state.targetRoot, state.targetMode);
+  }
+  function pitchRatio() {
+    return Math.pow(2, shiftSemis() / 12);
+  }
+
+  /* =========================================================
+     엔진 준비 — AudioWorklet → ScriptProcessor 폴백
+     ========================================================= */
+  /* 약속이 영영 끝나지 않는 WebView 를 막는다. */
+  function withTimeout(promise, ms, label) {
+    if (!ms) return promise;
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var t = null;
+      try {
+        t = setTimeout(function () {
+          if (done) return;
+          done = true;
+          reject(new Error(label + ' · ' + Math.round(ms / 100) / 10 + '초 안에 응답 없음'));
+        }, ms);
+      } catch (e) { t = null; }
+      promise.then(function (v) {
+        if (done) return;
+        done = true;
+        try { if (t) clearTimeout(t); } catch (e) {}
+        resolve(v);
+      }, function (e) {
+        if (done) return;
+        done = true;
+        try { if (t) clearTimeout(t); } catch (e2) {}
+        reject(e);
+      });
+    });
+  }
+
+  function resumeCtx() {
+    if (!ctx) return;
+    if (ctx.state !== 'suspended') return;
+    try {
+      var p = ctx.resume();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (e) {}
+  }
+
+  function tryWorklet(c) {
+    if (!c.audioWorklet || typeof c.audioWorklet.addModule !== 'function') {
+      return Promise.reject(new Error('이 WebView 에 audioWorklet 이 없습니다'));
+    }
+    if (typeof AudioWorkletNode === 'undefined') {
+      return Promise.reject(new Error('이 WebView 에 AudioWorkletNode 가 없습니다'));
+    }
+    var code = buildWorkletCode();
+    var url = null;
+    var firstError = null;
+    var loadP;
+    try {
+      url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+    } catch (e) {
+      url = null;
+    }
+    if (url) {
+      try { loadP = c.audioWorklet.addModule(url); }
+      catch (e) { loadP = Promise.reject(e); }
+      if (!loadP || typeof loadP.then !== 'function') {
+        loadP = Promise.reject(new Error('addModule 이 Promise 를 돌려주지 않았습니다'));
+      }
+    } else {
+      loadP = Promise.reject(new Error('blob URL 을 만들지 못했습니다'));
+    }
+    return loadP.then(null, function (e1) {
+      firstError = e1;
+      var b64 = null;
+      try {
+        b64 = btoa(unescape(encodeURIComponent(code)));
+      } catch (e2) {
+        try { b64 = btoa(code); } catch (e3) { b64 = null; }
+      }
+      if (!b64) throw new Error('blob: ' + describeError(firstError));
+      return withTimeout(c.audioWorklet.addModule('data:text/javascript;base64,' + b64), 5000, 'data: 모듈')
+        .then(null, function (e2) {
+          throw new Error('blob: ' + describeError(firstError) + ' / data: ' + describeError(e2));
+        });
+    }).then(function () {
+      if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
+      var n;
+      try {
+        n = new AudioWorkletNode(c, 'mr-key', {
+          numberOfInputs: 0,
+          numberOfOutputs: 1,
+          outputChannelCount: [2]
+        });
+      } catch (e3) {
+        throw new Error('노드 생성 실패 · ' + describeError(e3));
+      }
+      n.port.onmessage = onEngineMessage;
+      try { n.onprocessorerror = onProcessorError; } catch (e4) {}
+      n.connect(c.destination);
+      return n;
+    });
+  }
+
+  function startScriptProc(c) {
+    /* Android WebView 메인스레드는 버퍼가 작으면 언더런(끊김)이 잦다.
+       4096 → 8192 → 2048 순으로 시도해 가장 안정적인 큰 버퍼를 먼저 쓴다. */
+    var sizes = [4096, 8192, 2048];
+    var last = null;
+    for (var i = 0; i < sizes.length; i++) {
+      for (var ins = 0; ins < 2; ins++) {
+        try {
+          return new ScriptProcEngine(c, sizes[i], ins === 0 ? 0 : 1);
+        } catch (e) {
+          last = e;
+        }
+      }
+    }
+    throw last || new Error('createScriptProcessor 를 사용할 수 없습니다');
+  }
+
+  function startEngine() {
+    /* 이전 컨텍스트가 남아 있으면 정리 (워클릿이 죽었거나 실패한 뒤 재시도) */
+    if (ctx) {
+      try { ctx.close(); } catch (e0) {}
+      ctx = null;
+    }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) {
+      return Promise.reject(stageError('engine', 'AudioContext 없음 · 이 화면에서는 웹 오디오를 쓸 수 없습니다'));
+    }
+    var c = null;
+    try {
+      c = new AC({ latencyHint: 'interactive' });
+    } catch (e1) {
+      try {
+        c = new AC();
+      } catch (e2) {
+        return Promise.reject(stageError('engine', 'AudioContext: ' + describeError(e2)));
+      }
+    }
+    var attempt = workletBroken
+      ? Promise.reject(new Error('앞서 Worklet 오류가 있었습니다'))
+      : withTimeout(tryWorklet(c), 5000, 'Worklet 준비');
+    return attempt.then(function (n) {
+      node = n;
+      ctx = c;
+      engineKind = 'audioworklet';
+      resumeCtx();
+      return n;
+    }, function (err) {
+      var wmsg = describeError(err);
+      workletBroken = true;
+      var sp = null;
+      try {
+        sp = startScriptProc(c);
+      } catch (e3) {
+        try { c.close(); } catch (e4) {}
+        return Promise.reject(stageError(
+          'engine',
+          'Worklet: ' + wmsg + ' / 호환 모드: ' + describeError(e3)
+        ));
+      }
+      sp.port.onmessage = onEngineMessage;
+      node = sp;
+      ctx = c;
+      engineKind = 'scriptprocessor';
+      resumeCtx();
+      /* 워클릿 실패는 사용자에게 알리지 않고 조용히 호환 모드로 넘어간다. */
+      return sp;
+    });
+  }
+
+  function ensureEngine() {
+    if (node) return Promise.resolve(node);
+    if (!enginePromise) {
+      enginePromise = startEngine().then(function (n) {
+        return n;
+      }, function (err) {
+        enginePromise = null;
+        node = null;
+        ctx = null;
+        engineKind = '';
+        throw err;
+      });
+    }
+    return enginePromise;
+  }
+
+  function onProcessorError() {
+    workletBroken = true;
+    var wasPlaying = state.playing;
+    state.playing = false;
+    if (node && node.port) {
+      try { node.port.postMessage({ type: 'pause' }); } catch (e) {}
+    }
+    /* 죽은 워클릿 노드를 붙잡고 있으면 다음 파일도 같은 노드로 간다 → 버린다 */
+    try { if (node && node.disconnect) node.disconnect(); } catch (e2) {}
+    node = null;
+    enginePromise = null;
+    paintPlay();
+    if (state.hasAudio && (wasPlaying || state.pos > 0)) {
+      showFileError('재생 엔진에 문제가 생겼습니다. 파일을 다시 선택하면 호환 모드로 재생합니다.',
+        diagLine({ name: state.fileName, bytes: state.bytes }, stageError('engine', 'Worklet processorerror')));
+    }
+  }
+
+  function onEngineMessage(ev) {
+    var m = ev.data;
+    if (!m) return;
+    if (m.type === 'pos') {
+      if (!seeking) {
+        state.pos = m.t;
+        paintTime();
+      }
+    } else if (m.type === 'ended') {
+      state.playing = false;
+      state.pos = state.duration;
+      paintTime();
+      paintPlay();
+    } else if (m.type === 'state') {
+      state.playing = !!m.playing;
+      if (typeof m.t === 'number' && !seeking) { state.pos = m.t; paintTime(); }
+      paintPlay();
+    }
+  }
+
+  function pushParams() {
+    if (!node) return;
+    try {
+      node.port.postMessage({ type: 'params', pitch: pitchRatio(), tempo: state.tempo });
+    } catch (e) {}
+  }
+
+  /* =========================================================
+     파일 불러오기
+     ========================================================= */
+  function setFileState(mode) {
+    elFileEmpty.hidden = (mode !== 'empty');
+    elLoading.hidden = (mode !== 'loading');
+    elLoaded.hidden = (mode !== 'loaded');
+    elFileCard.classList.toggle('is-empty', mode === 'empty');
+    if (mode !== 'empty') { elFileErr.hidden = true; elFileDiag.hidden = true; }
+  }
+  function setLoadText(t) { elLoadingText.textContent = t; }
+
+  function showFileError(msg, diag) {
+    elFileErr.textContent = msg;
+    elFileErr.hidden = false;
+    if (diag) {
+      elFileDiag.textContent = diag;
+      elFileDiag.hidden = false;
+    } else {
+      elFileDiag.hidden = true;
+    }
+  }
+
+  /* 진단줄: (파일명 · 크기 · 길이 · 단계 · 오류명: 메시지 · 엔진) */
+  function diagLine(info, err, extra) {
+    var bits = [];
+    bits.push((info && info.name) ? info.name : '파일명 없음');
+    bits.push(fmtBytes(info ? info.bytes : 0));
+    if (info && info.duration) bits.push(info.duration);
+    bits.push((err && err.stage) ? err.stage : 'error');
+    bits.push((err && err.detail) ? err.detail : describeError(err));
+    if (engineKind) bits.push(engineKind === 'scriptprocessor' ? '호환모드' : 'Worklet');
+    if (extra) bits.push(extra);
+    return '(' + bits.join(' · ') + ')';
+  }
+
+  /* 파일 → ArrayBuffer. arrayBuffer() 가 없거나 실패하면 FileReader 로. */
+  function readFileBuffer(file, onProgress) {
+    return new Promise(function (resolve, reject) {
+      function viaReader(prevErr) {
+        if (typeof FileReader === 'undefined') {
+          reject(prevErr || new Error('FileReader 를 사용할 수 없습니다'));
+          return;
+        }
+        var fr;
+        try {
+          fr = new FileReader();
+        } catch (e) {
+          reject(prevErr || e);
+          return;
+        }
+        var done = false;
+        fr.onload = function () {
+          if (done) return;
+          done = true;
+          resolve(fr.result);
+        };
+        fr.onerror = function () {
+          if (done) return;
+          done = true;
+          reject(fr.error || prevErr || new Error('파일을 읽지 못했습니다'));
+        };
+        if (typeof onProgress === 'function') {
+          fr.onprogress = function (ev) {
+            if (ev && ev.lengthComputable && ev.total > 0) onProgress(ev.loaded / ev.total);
+          };
+        }
+        try {
+          fr.readAsArrayBuffer(file);
+        } catch (e) {
+          if (done) return;
+          done = true;
+          reject(prevErr || e);
+        }
+      }
+
+      if (file && typeof file.arrayBuffer === 'function') {
+        var p = null;
+        try { p = file.arrayBuffer(); } catch (e) { p = null; }
+        if (p && typeof p.then === 'function') {
+          p.then(resolve, function (err) { viaReader(err); });
+          return;
+        }
+      }
+      viaReader(null);
+    });
+  }
+
+  /* decodeAudioData — 구형(콜백)과 신형(Promise) 모두에서 동작 */
+  function decodeCompat(c, ab) {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      function ok(buf) {
+        if (settled) return;
+        settled = true;
+        if (buf) resolve(buf);
+        else reject(new Error('decodeAudioData 가 빈 결과를 돌려주었습니다'));
+      }
+      function no(err) {
+        if (settled) return;
+        settled = true;
+        reject(err || new Error('decodeAudioData 실패'));
+      }
+      var ret;
+      try {
+        ret = c.decodeAudioData(ab, ok, no);
+      } catch (e) {
+        no(e);
+        return;
+      }
+      if (ret && typeof ret.then === 'function') ret.then(ok, no);
+    });
+  }
+
+  /* 한 번 실패하면 버퍼 사본으로 한 번 더 (일부 WebView 는 버퍼를 분리해서 재사용 못 함) */
+  function decodeStage(ab) {
+    return withTimeout(decodeCompat(ctx, ab), 45000, '오디오 해독').then(null, function (e1) {
+      var copy = null;
+      try {
+        if (ab && ab.byteLength > 0) {
+          if (typeof ab.slice === 'function') {
+            copy = ab.slice(0);
+          } else if (typeof Uint8Array !== 'undefined') {
+            var src = new Uint8Array(ab);
+            var dst = new Uint8Array(src.length);
+            dst.set(src);
+            copy = dst.buffer;
+          }
+        }
+      } catch (e2) {
+        copy = null;
+      }
+      if (!copy) throw stageError('decode', describeError(e1));
+      return withTimeout(decodeCompat(ctx, copy), 45000, '오디오 해독').then(null, function () {
+        throw stageError('decode', describeError(e1));
+      });
+    }).then(function (buf) {
+      if (!buf || !buf.length) {
+        throw stageError('decode', '빈 오디오 (length 0)');
+      }
+      return buf;
+    });
+  }
+
+  /* 진단용: 기기 기본 플레이어(<audio>)로는 열리는 파일인지 확인 */
+  function probeAudioElement(file) {
+    return new Promise(function (resolve) {
+      var url = null, a = null, done = false, timer = null;
+      function finish(v) {
+        if (done) return;
+        done = true;
+        if (timer) { try { clearTimeout(timer); } catch (e) {} }
+        try {
+          if (a) {
+            a.onloadedmetadata = null;
+            a.onerror = null;
+            try { a.removeAttribute('src'); } catch (e2) {}
+            try { if (a.load) a.load(); } catch (e3) {}
+          }
+        } catch (e4) {}
+        try { if (url) URL.revokeObjectURL(url); } catch (e5) {}
+        resolve(v);
+      }
+      try {
+        if (typeof Audio === 'undefined' || !URL || typeof URL.createObjectURL !== 'function') {
+          finish('');
+          return;
+        }
+        url = URL.createObjectURL(file);
+        a = new Audio();
+        a.preload = 'metadata';
+        a.onloadedmetadata = function () { finish('가능'); };
+        a.onerror = function () { finish('불가'); };
+        a.src = url;
+        timer = setTimeout(function () { finish('응답없음'); }, 4000);
+      } catch (e6) {
+        finish('');
+      }
+    });
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    var seq = ++loadSeq;
+    var info = { name: file.name || 'MR 파일', bytes: (typeof file.size === 'number' ? file.size : 0), duration: '' };
+
+    state.hasAudio = false;
+    state.playing = false;
+    state.fileName = info.name;
+    state.bytes = info.bytes;
+    if (node && node.port) {
+      try { node.port.postMessage({ type: 'pause' }); } catch (e) {}
+    }
+    paintPlay();
+    elFileErr.hidden = true;
+    elFileDiag.hidden = true;
+    setFileState('loading');
+    setLoadText('오디오 엔진을 준비하는 중…');
+
+    ensureEngine().then(function () {
+      if (seq !== loadSeq) throw CANCEL;
+      setLoadText('파일을 읽는 중…');
+      return readFileBuffer(file, function (p) {
+        if (seq === loadSeq) setLoadText('파일을 읽는 중… ' + Math.round(p * 100) + '%');
+      }).then(null, function (e) {
+        throw asStage(e, 'read');
+      });
+    }).then(function (ab) {
+      if (seq !== loadSeq) throw CANCEL;
+      if (!ab || typeof ab.byteLength !== 'number') {
+        throw stageError('read', 'ArrayBuffer 아님');
+      }
+      if (ab.byteLength === 0) {
+        throw stageError('read',
+          '0바이트 · 클라우드에만 있는 파일이면 기기에 내려받은 뒤 다시 시도해 주세요',
+          '파일이 비어 있습니다 (0바이트). 클라우드에만 있는 파일이라면 기기에 내려받은 뒤 다시 선택해 주세요.');
+      }
+      info.bytes = ab.byteLength;
+      state.bytes = ab.byteLength;
+      setLoadText('오디오를 해독하는 중…');
+      return decodeStage(ab);
+    }).then(function (buf) {
+      if (seq !== loadSeq) throw CANCEL;
+      return afterDecode(buf, info, seq);
+    }).catch(function (err) {
+      if (!err || err === CANCEL || err.cancel) return;
+      if (seq !== loadSeq) return;
+      failLoad(err, info, file);
+    });
+  }
+
+  function afterDecode(buf, info, seq) {
+    state.duration = buf.duration;
+    state.detail = fmtTime(buf.duration) + ' · ' + fmtRate(buf.sampleRate) + ' · '
+      + (buf.numberOfChannels > 1 ? '스테레오' : '모노');
+    info.duration = fmtTime(buf.duration);
+    state.pos = 0;
+    state.loopA = null;
+    state.loopB = null;
+    state.fileName = info.name;
+
+    $('fileName').textContent = info.name;
+    $('fileDetail').textContent = state.detail;
+    elSeek.max = String(state.duration);
+    elSeek.value = '0';
+    elDur.textContent = fmtTime(state.duration);
+    elSeek.disabled = false;
+    paintTime();
+    paintLoop();
+
+    setLoadText('조성을 분석하는 중… 0%');
+    return analyzeBuffer(buf).then(function (res) {
+      if (seq !== loadSeq) throw CANCEL;
+      if (res) {
+        state.auto = res;
+        state.origRoot = res.root;
+        state.origMode = res.mode;
+        state.targetRoot = res.root;
+        state.targetMode = res.mode;
+        elOrigRoot.value = String(res.root);
+        elOrigMode.value = res.mode;
+      } else {
+        state.auto = null;
+      }
+      try {
+        sendToEngine(buf);
+      } catch (e) {
+        throw stageError('engine', '음원 전달 실패 · ' + describeError(e));
+      }
+      state.hasAudio = true;
+      setFileState('loaded');
+      elPlay.disabled = false;
+      renderAll();
+      pushLoop();
+      pushParams();
+      if (state.auto) {
+        toast('원곡 조성: ' + wLabel(state.auto.root) + ' ' + MODE_LABEL[state.auto.mode]);
+      }
+    });
+  }
+
+  function sendToEngine(buf) {
+    if (!node) throw new Error('엔진이 준비되지 않았습니다');
+    var chans = [];
+    var c;
+    for (c = 0; c < Math.min(2, buf.numberOfChannels); c++) chans.push(buf.getChannelData(c));
+    if (!chans.length) throw new Error('채널이 없습니다');
+    var shared = false;
+    for (c = 1; c < chans.length; c++) {
+      if (chans[c].buffer === chans[0].buffer) shared = true;
+    }
+    var payload;
+    var transfer = [];
+    if (!shared) {
+      payload = chans;
+      /* 워클릿은 전송(transfer)으로 메모리를 아낀다. 호환 모드는 같은 스레드라 그대로 참조. */
+      if (engineKind === 'audioworklet') {
+        for (c = 0; c < chans.length; c++) transfer.push(chans[c].buffer);
+      }
+    } else {
+      payload = [];
+      for (c = 0; c < chans.length; c++) payload.push(chans[c].slice());
+    }
+    node.port.postMessage({ type: 'load', channels: payload, length: buf.length }, transfer);
+  }
+
+  function failLoad(err, info, file) {
+    state.hasAudio = false;
+    state.playing = false;
+    elPlay.disabled = true;
+    elSeek.disabled = true;
+    elLoopClear.disabled = true;
+    setFileState('empty');
+    $('fileName').textContent = '';
+    $('fileDetail').textContent = '';
+    paintPlay();
+
+    var msg = (err && err.message) || STAGE_MSG.decode;
+    var diag = diagLine(info, err);
+    showFileError(msg, diag);
+
+    /* 해독 실패라면 기기 기본 플레이어로는 열리는 파일인지 확인해 진단줄에 덧붙인다. */
+    if (err && err.stage === 'decode' && file) {
+      probeAudioElement(file).then(function (r) {
+        if (!r) return;
+        if (elFileDiag.hidden) return;
+        elFileDiag.textContent = diag.replace(/\)$/, ' · <audio> ' + r + ')');
+      });
+    }
+  }
+
+  /* =========================================================
+     조성 분석 (크로마 + Krumhansl-Schmuckler)
+     ========================================================= */
+  function fft(re, im) {
+    var n = re.length;
+    var i, j, bit, len, ang, wr, wi, k, t;
+    for (i = 1, j = 0; i < n; i++) {
+      bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        t = re[i]; re[i] = re[j]; re[j] = t;
+        t = im[i]; im[i] = im[j]; im[j] = t;
+      }
+    }
+    for (len = 2; len <= n; len <<= 1) {
+      ang = -2 * Math.PI / len;
+      wr = Math.cos(ang);
+      wi = Math.sin(ang);
+      for (i = 0; i < n; i += len) {
+        var cr = 1, ci = 0;
+        for (k = 0; k < len / 2; k++) {
+          var ur = re[i + k], ui = im[i + k];
+          var vr = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci;
+          var vi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr;
+          re[i + k] = ur + vr;
+          im[i + k] = ui + vi;
+          re[i + k + len / 2] = ur - vr;
+          im[i + k + len / 2] = ui - vi;
+          var ncr = cr * wr - ci * wi;
+          ci = cr * wi + ci * wr;
+          cr = ncr;
+        }
+      }
+    }
+  }
+
+  function pearson(a, b) {
+    var i, ma = 0, mb = 0;
+    for (i = 0; i < 12; i++) { ma += a[i]; mb += b[i]; }
+    ma /= 12; mb /= 12;
+    var num = 0, da = 0, db = 0;
+    for (i = 0; i < 12; i++) {
+      var x = a[i] - ma, y = b[i] - mb;
+      num += x * y; da += x * x; db += y * y;
+    }
+    var den = Math.sqrt(da * db);
+    return den > 1e-12 ? num / den : 0;
+  }
+
+  function estimateKey(chroma) {
+    var results = [];
+    var root, mode, prof, i, rotated;
+    for (root = 0; root < 12; root++) {
+      for (mode = 0; mode < 2; mode++) {
+        prof = mode === 0 ? KS_MAJOR : KS_MINOR;
+        rotated = new Array(12);
+        for (i = 0; i < 12; i++) rotated[i] = prof[(i - root + 12) % 12];
+        results.push({ root: root, mode: mode === 0 ? 'major' : 'minor', r: pearson(chroma, rotated) });
+      }
+    }
+    results.sort(function (a, b) { return b.r - a.r; });
+    return {
+      root: results[0].root,
+      mode: results[0].mode,
+      r: results[0].r,
+      second: results[1],
+      cands: results.slice(0, 3)
+    };
+  }
+
+  function analyzeBuffer(buf) {
+    return new Promise(function (resolve) {
+      var sr = buf.sampleRate;
+      var c0 = buf.getChannelData(0);
+      var c1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : c0;
+      var dec = Math.max(1, Math.round(sr / 12000));
+      var dsr = sr / dec;
+      var n = Math.floor(c0.length / dec);
+      if (n < 12000) { resolve(null); return; }
+
+      var mono = new Float32Array(n);
+      var i, k, b, s;
+      for (i = 0; i < n; i++) {
+        s = 0;
+        b = i * dec;
+        for (k = 0; k < dec; k++) s += (c0[b + k] + c1[b + k]) * 0.5;
+        mono[i] = s / dec;
+      }
+
+      var FRAME = 4096;
+      var HOPF = 2048;
+      var total = Math.max(1, Math.floor((n - FRAME) / HOPF) + 1);
+      var cap = 900;
+      var stride = Math.max(1, Math.ceil(total / cap));
+
+      var win = new Float32Array(FRAME);
+      for (i = 0; i < FRAME; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / FRAME);
+
+      var re = new Float32Array(FRAME);
+      var im = new Float32Array(FRAME);
+      var pcmap = new Int8Array(FRAME / 2);
+      var LOW = 50, HIGH = 2200;
+      for (k = 1; k < FRAME / 2; k++) {
+        var f = k * dsr / FRAME;
+        if (f < LOW || f > HIGH) { pcmap[k] = -1; continue; }
+        var midi = 69 + 12 * Math.log2(f / 440);
+        pcmap[k] = ((Math.round(midi) % 12) + 12) % 12;
+      }
+
+      var chroma = new Float64Array(12);
+      var frames = [];
+      for (var fi = 0; fi < total; fi += stride) frames.push(fi);
+
+      var idx = 0;
+      var used = 0;
+      function step() {
+        var stopAt = Math.min(frames.length, idx + 40);
+        for (; idx < stopAt; idx++) {
+          var off = frames[idx] * HOPF;
+          var energy = 0;
+          for (var m = 0; m < FRAME; m++) {
+            var v = mono[off + m] * win[m];
+            re[m] = v; im[m] = 0; energy += v * v;
+          }
+          if (energy < 1e-6) continue;
+          fft(re, im);
+          for (var b2 = 1; b2 < FRAME / 2; b2++) {
+            var pc = pcmap[b2];
+            if (pc < 0) continue;
+            var mag = Math.sqrt(re[b2] * re[b2] + im[b2] * im[b2]);
+            chroma[pc] += Math.pow(mag, 0.7);
+          }
+          used++;
+        }
+        if (idx < frames.length) {
+          var pct = Math.round((idx / frames.length) * 100);
+          setLoadText('조성을 분석하는 중… ' + pct + '%');
+          setTimeout(step, 0);
+        } else {
+          var sum = 0;
+          for (var q = 0; q < 12; q++) sum += chroma[q];
+          if (used === 0 || sum <= 0) { resolve(null); return; }
+          resolve(estimateKey(chroma));
+        }
+      }
+      step();
+    });
+  }
+
+  /* =========================================================
+     화면 그리기
+     ========================================================= */
+  function paintPlay() {
+    elPlayIcon.innerHTML = state.playing
+      ? '<path d="M8 5h3.2v14H8zm4.8 0H16v14h-3.2z"/>'
+      : '<path d="M8 5.2v13.6l11-6.8z"/>';
+    elPlay.setAttribute('aria-label', state.playing ? '일시정지' : '재생');
+  }
+
+  function paintTime() {
+    elPos.textContent = fmtTime(state.pos);
+    var p = state.duration > 0 ? clamp(state.pos / state.duration, 0, 1) * 100 : 0;
+    elSeek.style.setProperty('--p', p.toFixed(2) + '%');
+    if (!seeking) elSeek.value = String(state.pos);
+  }
+
+  function paintTempo() {
+    elTempoVal.textContent = state.tempo.toFixed(2) + '×';
+  }
+
+  function paintLoop() {
+    var a = state.loopA, b = state.loopB;
+    elLoopA.classList.toggle('is-on', a != null);
+    elLoopB.classList.toggle('is-on', b != null);
+    elLoopClear.disabled = (a == null && b == null);
+    if (a != null && b != null) {
+      elLoopInfo.textContent = '구간 반복 ' + fmtTime(a) + ' → ' + fmtTime(b);
+    } else if (a != null) {
+      elLoopInfo.textContent = 'A ' + fmtTime(a) + ' · B 대기';
+    } else {
+      elLoopInfo.textContent = '구간 반복 없음';
+    }
+  }
+
+  function paintHero() {
+    elHeroRoot.innerHTML = keyLabelHtml(wRoot(state.targetRoot));
+    var transp = state.instr !== 0;
+    $('heroLabel').textContent = transp ? '현재 조성 · ' + INS_LABEL[state.instr] + ' 악기 기준' : '현재 조성';
+    var cp = $('concertPill');
+    cp.hidden = !transp;
+    cp.textContent = '실음 ' + keyLabel(state.targetRoot) + ' ' + MODE_LABEL[state.targetMode];
+    elHeroMode.textContent = MODE_LABEL[state.targetMode];
+
+    var d = shiftSemis();
+    elDiffPill.textContent = d === 0 ? '0반음' : (d > 0 ? '+' + d : '-' + Math.abs(d)) + '반음';
+    elOrigPill.textContent = '원곡 ' + wLabel(state.origRoot) + ' ' + MODE_LABEL[state.origMode];
+
+    var sub;
+    if (!state.hasAudio) {
+      sub = '파일을 불러오면 원곡 조성을 분석해 원곡 키로 시작합니다.';
+    } else if (isRelativeTarget()) {
+      sub = '원곡 <b>' + wLabel(state.origRoot) + ' ' + MODE_LABEL[state.origMode] + '</b>와 같은 음을 쓰는 나란한조입니다 · 반음 이동 없음';
+    } else if (d === 0) {
+      sub = (state.targetMode === state.origMode)
+        ? '원곡과 같은 조성입니다. 원본 그대로 재생합니다.'
+        : '원곡과 루트가 같습니다 · 반음 이동 없음';
+    } else {
+      var dir = d > 0 ? '위' : '아래';
+      sub = '원곡 <b>' + wLabel(state.origRoot) + ' ' + MODE_LABEL[state.origMode] + '</b> 대비 <b>'
+        + INTERVALS[Math.abs(d)] + ' ' + dir + '</b> (' + (d > 0 ? '+' : '-') + Math.abs(d) + '반음) · 피치 ×'
+        + pitchRatio().toFixed(3);
+    }
+    elHeroSub.innerHTML = sub;
+
+    elResetKey.disabled = (d === 0 && state.targetMode === state.origMode) || !state.hasAudio;
+  }
+
+  function paintTiles() {
+    var i;
+    var buttons = elTiles.children;
+    for (i = 0; i < buttons.length; i++) {
+      var b = buttons[i];
+      var root = parseInt(b.getAttribute('data-root'), 10);
+      var shift = semitoneFor(root, state.targetMode);
+      var isRel = state.hasAudio && state.targetMode !== state.origMode
+        && root === relativeRoot();
+      b.classList.toggle('is-on', root === state.targetRoot);
+      b.classList.toggle('is-orig', root === state.origRoot);
+      b.setAttribute('aria-pressed', root === state.targetRoot ? 'true' : 'false');
+      var shiftEl = b.querySelector('.tile__shift');
+      if (!shiftEl) continue;
+      if (root === state.origRoot && state.targetMode === state.origMode) {
+        shiftEl.textContent = '원곡';
+      } else if (isRel) {
+        shiftEl.textContent = '나란한조';
+      } else {
+        shiftEl.textContent = shift === 0 ? '0' : (shift > 0 ? '+' + shift : '-' + Math.abs(shift));
+      }
+    }
+    var segs = document.querySelectorAll('.seg__btn[data-mode]');
+    for (i = 0; i < segs.length; i++) {
+      var on = segs[i].getAttribute('data-mode') === state.targetMode;
+      segs[i].classList.toggle('is-on', on);
+      segs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function paintAnalysis() {
+    var a = state.auto;
+    if (!a) {
+      elAnMain.textContent = state.hasAudio ? '조성을 분석하지 못했습니다. 원곡 키를 직접 골라 주세요.' : '파일을 불러오면 자동으로 분석합니다';
+      elAnBar.style.width = '0%';
+      elAnSub.textContent = state.hasAudio ? '' : 'Krumhansl-Schmuckler 조성 프로파일로 추정합니다';
+      elCands.innerHTML = '';
+      return;
+    }
+    var pct = Math.round(clamp(a.r, 0, 1) * 100);
+    elAnMain.innerHTML = '자동 분석 <b>' + wLabel(a.root) + ' ' + MODE_LABEL[a.mode] + '</b> · 일치도 ' + pct + '%';
+    elAnBar.style.width = Math.max(4, pct) + '%';
+    elAnSub.textContent = (a.root !== state.origRoot || a.mode !== state.origMode)
+      ? '직접 지정한 원곡 키로 계산 중입니다' : '';
+
+    elCands.innerHTML = '';
+    var list = a.cands || [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cand' + (c.root === state.origRoot && c.mode === state.origMode ? ' is-on' : '');
+      b.setAttribute('data-root', String(c.root));
+      b.setAttribute('data-mode', c.mode);
+      b.innerHTML = wLabel(c.root) + ' ' + MODE_LABEL[c.mode]
+        + '<b>' + Math.round(clamp(c.r, 0, 1) * 100) + '%</b>';
+      elCands.appendChild(b);
+    }
+  }
+
+  function renderAll() {
+    paintHero();
+    paintTiles();
+    paintAnalysis();
+    paintTempo();
+    paintLoop();
+    paintTime();
+    paintPlay();
+  }
+
+  /* =========================================================
+     초기 UI 구성
+     ========================================================= */
+  function buildTiles() {
+    var frag = document.createDocumentFragment();
+    for (var r = 0; r < 12; r++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tile';
+      b.setAttribute('data-w', String(r));
+      b.innerHTML = '<span class="tile__badge">원곡</span>'
+        + '<span class="tile__root">' + keyLabelHtml(r) + '</span>'
+        + '<span class="tile__shift">0</span>';
+      frag.appendChild(b);
+    }
+    elTiles.appendChild(frag);
+    mapTiles();
+    elTiles.addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('.tile') : null;
+      if (!t) return;
+      var root = parseInt(t.getAttribute('data-root'), 10);
+      if (isNaN(root)) return;
+      state.targetRoot = root;
+      store('mrkc.root', root);
+      paintHero();
+      paintTiles();
+      pushParams();
+    });
+  }
+
+  /* 타일은 악기 기준 C→B 순서, data-root 는 실음 */
+  function mapTiles() {
+    var bs = elTiles.children;
+    for (var i = 0; i < bs.length; i++) {
+      var wr = parseInt(bs[i].getAttribute('data-w'), 10);
+      bs[i].setAttribute('data-root', String((wr + state.instr) % 12));
+    }
+  }
+
+  function buildOrigSelects() {
+    elOrigRoot.innerHTML = '';
+    for (var j = 0; j < 12; j++) {
+      var o = document.createElement('option');
+      o.value = String((j + state.instr) % 12);   /* 값은 실음 */
+      o.textContent = keyLabel(j);                /* 글자는 악기 기준 */
+      elOrigRoot.appendChild(o);
+    }
+    elOrigRoot.value = String(state.origRoot);
+  }
+
+  function paintIns() {
+    var bs = document.querySelectorAll('.seg__btn[data-ins]');
+    for (var i = 0; i < bs.length; i++) {
+      var on = parseInt(bs[i].getAttribute('data-ins'), 10) === state.instr;
+      bs[i].classList.toggle('is-on', on);
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function setInstr(v) {
+    if (!INS_LABEL.hasOwnProperty(v)) return;
+    state.instr = v;
+    store('mrkc.ins', v);
+    mapTiles();
+    buildOrigSelects();
+    paintIns();
+    paintHero();
+    paintTiles();
+    paintAnalysis();
+    /* 소리(실음)는 그대로 — 표기만 바뀐다 */
+  }
+
+  function onOrigChange() {
+    var r = parseInt(elOrigRoot.value, 10);
+    if (!isNaN(r)) state.origRoot = r;
+    state.origMode = elOrigMode.value === 'minor' ? 'minor' : 'major';
+    paintHero();
+    paintTiles();
+    paintAnalysis();
+    pushParams();
+  }
+
+  /* =========================================================
+     재생 제어
+     ========================================================= */
+  function togglePlay() {
+    if (!state.hasAudio || !node) return;
+    resumeCtx();
+    if (state.playing) {
+      try { node.port.postMessage({ type: 'pause' }); } catch (e) {}
+    } else {
+      if (state.pos >= state.duration - 0.05) {
+        state.pos = 0;
+        try { node.port.postMessage({ type: 'seek', pos: 0 }); } catch (e) {}
+      }
+      try { node.port.postMessage({ type: 'play' }); } catch (e) {}
+    }
+  }
+
+  function pushLoop() {
+    if (!node) return;
+    try {
+      node.port.postMessage({
+        type: 'loop',
+        a: state.loopA == null ? -1 : state.loopA,
+        b: state.loopB == null ? -1 : state.loopB
+      });
+    } catch (e) {}
+  }
+
+  function setTempo(next) {
+    state.tempo = Math.round(clamp(next, 0.75, 1.25) * 100) / 100;
+    store('mrkc.tempo', state.tempo);
+    paintTempo();
+    pushParams();
+  }
+
+  /* =========================================================
+     이벤트
+     ========================================================= */
+  $('pickBtn').addEventListener('click', function () { elFileInput.click(); });
+  $('changeBtn').addEventListener('click', function () { elFileInput.click(); });
+  elFileInput.addEventListener('change', function () {
+    var f = elFileInput.files && elFileInput.files[0];
+    elFileInput.value = '';
+    if (f) handleFile(f);
+  });
+
+  elDrop.addEventListener('dragover', function (ev) {
+    ev.preventDefault();
+    elDrop.classList.add('is-over');
+  });
+  elDrop.addEventListener('dragleave', function () { elDrop.classList.remove('is-over'); });
+  elDrop.addEventListener('drop', function (ev) {
+    ev.preventDefault();
+    elDrop.classList.remove('is-over');
+    var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+
+  elPlay.addEventListener('click', togglePlay);
+
+  elSeek.addEventListener('input', function () {
+    seeking = true;
+    state.pos = parseFloat(elSeek.value) || 0;
+    elPos.textContent = fmtTime(state.pos);
+    var p = state.duration > 0 ? clamp(state.pos / state.duration, 0, 1) * 100 : 0;
+    elSeek.style.setProperty('--p', p.toFixed(2) + '%');
+  });
+  function commitSeek() {
+    seeking = false;
+    if (!node) return;
+    state.pos = parseFloat(elSeek.value) || 0;
+    try { node.port.postMessage({ type: 'seek', pos: state.pos }); } catch (e) {}
+    paintTime();
+  }
+  elSeek.addEventListener('change', commitSeek);
+  elSeek.addEventListener('pointerup', function () { if (seeking) commitSeek(); });
+
+  $('tempoDown').addEventListener('click', function () { setTempo(state.tempo - 0.05); });
+  $('tempoUp').addEventListener('click', function () { setTempo(state.tempo + 0.05); });
+  elTempoVal.addEventListener('click', function () { setTempo(1); });
+
+  elLoopA.addEventListener('click', function () {
+    state.loopA = Math.min(state.pos, Math.max(0, state.duration - 0.3));
+    if (state.loopB != null && state.loopB <= state.loopA) state.loopB = null;
+    paintLoop();
+    pushLoop();
+    toast('A 지점 ' + fmtTime(state.loopA));
+  });
+  elLoopB.addEventListener('click', function () {
+    if (state.loopA == null) {
+      toast('먼저 A 지점을 설정해 주세요');
+      return;
+    }
+    if (state.pos <= state.loopA + 0.2) {
+      toast('B는 A보다 뒤에 설정해야 합니다');
+      return;
+    }
+    state.loopB = state.pos;
+    paintLoop();
+    pushLoop();
+    toast('구간 반복 ' + fmtTime(state.loopA) + ' → ' + fmtTime(state.loopB));
+  });
+  elLoopClear.addEventListener('click', function () {
+    state.loopA = null;
+    state.loopB = null;
+    paintLoop();
+    pushLoop();
+  });
+
+  elResetKey.addEventListener('click', function () {
+    state.targetRoot = state.origRoot;
+    state.targetMode = state.origMode;
+    paintHero();
+    paintTiles();
+    pushParams();
+  });
+
+  var segs = document.querySelectorAll('.seg__btn[data-mode]');
+  for (var si = 0; si < segs.length; si++) {
+    segs[si].addEventListener('click', function (ev) {
+      var m = ev.currentTarget.getAttribute('data-mode');
+      if (m !== 'major' && m !== 'minor') return;
+      state.targetMode = m;
+      store('mrkc.mode', m);
+      paintHero();
+      paintTiles();
+      pushParams();
+    });
+  }
+
+  (function () {
+    var seg = $('insSeg'), html = '';
+    for (var k = 0; k < 12; k++) {
+      html += '<button class="seg__btn" type="button" data-ins="' + k + '">' + INS_LABEL[k] + '</button>';
+    }
+    seg.innerHTML = html;
+    paintIns();
+  })();
+
+  $('insSeg').addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-ins]') : null;
+    if (!t) return;
+    setInstr(parseInt(t.getAttribute('data-ins'), 10));
+    toast(INS_LABEL[state.instr] + ' 악기 기준으로 표시합니다');
+  });
+
+  elOrigRoot.addEventListener('change', onOrigChange);
+  elOrigMode.addEventListener('change', onOrigChange);
+
+  elCands.addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('.cand') : null;
+    if (!t) return;
+    var r = parseInt(t.getAttribute('data-root'), 10);
+    var m = t.getAttribute('data-mode');
+    if (isNaN(r) || (m !== 'major' && m !== 'minor')) return;
+    state.origRoot = r;
+    state.origMode = m;
+    elOrigRoot.value = String(r);
+    elOrigMode.value = m;
+    paintHero();
+    paintTiles();
+    paintAnalysis();
+    pushParams();
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && state.playing && node) {
+      try { node.port.postMessage({ type: 'pause' }); } catch (e) {}
+    }
+  });
+
+  /* =========================================================
+     시작
+     ========================================================= */
+  restore();
+  buildTiles();
+  buildOrigSelects();
+  paintIns();
+  elOrigMode.value = state.origMode;
+  setFileState('empty');
+  renderAll();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
