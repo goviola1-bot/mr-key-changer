@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>TovKey 토브키</title>
+<title>TovKey 토브키 · 무료 MR 조옮김 프로그램</title>
 <meta name="theme-color" content="#2563eb" />
 <meta name="description" content="TovKey 토브키 — MR을 원하는 조성으로 바로 바꿔 재생 · 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기" />
 <link rel="manifest" href="manifest.webmanifest" />
@@ -607,6 +607,8 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
   .tile__root{font-size:15px}
   .tile__shift{font-size:11px}
 }
+.hd__tag--ko{color:var(--ink-2);background:transparent;border:1px solid var(--line)}
+.hd__sub{white-space:pre-line;line-height:1.5}
 </style>
 </head>
 <body>
@@ -615,7 +617,9 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
     <svg class="hd__logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b8cff"/><stop offset="1" stop-color="#5a3df0"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"><path d="M118 214 A146 146 0 0 1 362 128"/><path d="M396 316 A146 146 0 0 1 150 384"/></g><path d="M392 92 L388 168 L322 136 Z" fill="#fff"/><path d="M120 420 L124 344 L190 376 Z" fill="#fff"/><path d="M168 190 H318 V232 H268 V352 H218 V232 H168 Z" fill="#fff"/><g fill="#fff" transform="translate(-8 -4)"><ellipse cx="322" cy="330" rx="27" ry="21" transform="rotate(-20 322 330)"/><rect x="337" y="232" width="14" height="96" rx="5"/><path d="M344 232 C372 240 392 254 384 288 C378 268 364 262 344 262 Z"/></g></svg>
     <h1 data-i18n="title">TovKey 토브키</h1>
     <span class="hd__tag">Free Music Key Changer</span>
-    <p class="hd__sub" data-i18n="sub">나의 음악, 나에게 맞는 조성.</p>
+    <span class="hd__tag hd__tag--ko" id="hdTag2">무료 MR 조옮김 프로그램</span>
+    <p class="hd__sub" data-i18n="sub">Your Music. Your Key.
+나의 음악, 나에게 맞는 조성.</p>
     <div class="hd__tools">
       <div class="themes" id="themes" role="group" aria-label="Color"></div>
       <select class="lang" id="langSel" aria-label="Language"></select>
@@ -1402,7 +1406,7 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
       major: '메이저', minor: '마이너',
       iv: ['', '단2도', '장2도', '단3도', '장3도', '완전4도', '증4도'],
       st: function () { return '반음'; },
-      title: 'TovKey 토브키', sub: '나의 음악, 나에게 맞는 조성.',
+      title: 'TovKey 토브키', sub: 'Your Music. Your Key.\n나의 음악, 나에게 맞는 조성.', sub2: '무료 MR 조옮김 프로그램',
       desc: 'MR을 원하는 조성으로 바로 바꿔 재생 · 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기',
       dropLead: 'MR 파일을 불러오세요', pick: '파일 선택', loading: '불러오는 중…', change: '다른 파일',
       cur: '현재 조성', curIns: function (i) { return '현재 조성 · ' + i + ' 악기 기준'; },
@@ -3202,7 +3206,8 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
     var root = document.documentElement;
     root.lang = LANG;
     root.classList.toggle('solf', !!T.notes);
-    document.title = T.title + ' · Free Music Key Changer';
+    document.title = T.title + ' · ' + (T.sub2 || 'Free Music Key Changer');
+    var t2 = $('hdTag2'); if (t2) { t2.textContent = T.sub2 || ''; t2.hidden = !T.sub2; }
     var md = document.querySelector('meta[name="description"]');
     if (md) md.setAttribute('content', T.desc);
     var i, els;

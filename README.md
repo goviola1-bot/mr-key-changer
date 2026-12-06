@@ -2,7 +2,7 @@
 
 **Your Music. Your Key.** · 나의 음악, 나에게 맞는 조성.
 
-Free Music Key Changer
+Free Music Key Changer · 무료 MR 조옮김 프로그램
 
 MR을 원하는 조성으로 바로 바꿔 재생하는 웹앱입니다.
 

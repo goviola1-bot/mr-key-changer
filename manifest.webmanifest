@@ -1,7 +1,7 @@
 {
   "name": "TovKey 토브키",
   "short_name": "토브키",
-  "description": "MR을 원하는 조성으로 바로 바꿔 재생하는 앱. 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기 지원.",
+  "description": "TovKey 토브키 — Free Music Key Changer · 무료 MR 조옮김 프로그램. Your Music. Your Key. 나의 음악, 나에게 맞는 조성.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
