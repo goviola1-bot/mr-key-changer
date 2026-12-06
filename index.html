@@ -797,21 +797,22 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
   /* #region MRCore */
   function MRCore(rate, post) {
     /* ===== Peak Phase-Locking Phase Vocoder (Laroche & Dolson) =====
-       - N=2048 분석/합성 FFT, Hs=512 (75% 오버랩), sqrt(hann) 창 → COLA 합 2.0
+       - N=2048 분석/합성 FFT, Hs=256 (87.5% 오버랩), sqrt(hann) 창 → COLA 합 4.0
        - 스테레오를 하나의 복소 FFT 로 패킹 (re=L, im=R) → 정/역방향 각 1회
        - 피크 빈에서만 위상 누적, 주변 빈은 피크와 같은 위상 회전을 받는다
          (빈마다 합성 위상 누적값을 따로 들고 있어 피크가 옮겨가도 위상이 끊기지 않음)
        - 스트레치 배율 = pitch/tempo, 출력단 큐빅 리샘플(pitch)로
          최종 피치 pitch · 템포 tempo 를 정확히 맞춘다
        - 0반음 & 1.00× 는 원본 그대로 바이패스
+       - v1.0.1: 실제 정수 분석 홉으로 위상 계산, 키를 올릴 때 고역 접힘 방지, 부드러운 피크 리미터, 87.5% 겹침
        AudioWorkletGlobalScope 에서도 돌 수 있도록 DOM 의존 없음. */
-    var N = 2048, HOP = 512, RING = 8 * HOP, POOL = 16384;
+    var N = 2048, HOP = 256, RING = 16 * HOP, POOL = 16384;
     var HALF = N >> 1;
     var TWO_PI = Math.PI * 2, WK = TWO_PI / N;
     var self = this;
     var i, k, c, n;
 
-    /* --- sqrt(hann) 창 (분석·합성 곱 = hann, 75% 겹침 COLA 합 = 2.0) --- */
+    /* --- sqrt(hann) 창 (분석·합성 곱 = hann, 87.5% 겹침 COLA 합 = 4.0) --- */
     var WIN = new Float64Array(N);
     for (i = 0; i < N; i++) WIN[i] = Math.sqrt(0.5 - 0.5 * Math.cos(TWO_PI * i / N));
 
@@ -890,6 +891,7 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
     this.tempo = 1;
     this.loopA = -1;
     this.loopB = -1;
+    this.prevStart = 0;
     this.fresh = true;          /* 위상 기준이 없음 (첫 프레임 / 시크 / 루프 점프) */
     this.acc = [];              /* OLA 누적 버퍼 (채널별 N) */
     this.ring = [new Float32Array(RING), new Float32Array(RING)];
@@ -901,6 +903,8 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
     this.poolL = new Float32Array(POOL);
     this.poolR = new Float32Array(POOL);
     this.poolLen = 0;
+    this.limG = 1;
+    var tmpL = new Float32Array(HOP), tmpR = new Float32Array(HOP);
     this.poolFrac = 0;
 
     function tailGain(x, len) {
@@ -1072,6 +1076,7 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
         self.fresh = true;                    /* 점프 후 위상 기준 재설정 */
       }
       var start = Math.round(self.pos);
+      var hopA = (self.fresh || !(start - self.prevStart > 0)) ? Ha : (start - self.prevStart);
       var nch = self.ch.length;
       var srcL = self.ch[0];
       var srcR = (nch > 1) ? self.ch[1] : self.ch[0];
@@ -1138,9 +1143,9 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
           pk = pb[q];
           var th = 0;
           if (!self.fresh) {
-            var dlt = ph[pk] - pph[pk] - WK * pk * Ha;
+            var dlt = ph[pk] - pph[pk] - WK * pk * hopA;
             dlt -= TWO_PI * Math.round(dlt / TWO_PI);
-            var trueFreq = WK * pk + dlt / Ha;
+            var trueFreq = WK * pk + dlt / hopA;
             th = sa[pk] + HOP * trueFreq - ph[pk];
           } else {
             sa[pk] = ph[pk];
@@ -1176,6 +1181,16 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
         orr[HALF] = ar[HALF]; oii[HALF] = 0; sa[HALF] = ph[HALF];
       }
 
+      /* 3-1) 키를 올리면 리샘플 때 접힐 고역을 미리 잘라 둔다 */
+      if (self.pitch > 1.0001) {
+        var kc = HALF / self.pitch * 0.96, kt = kc - 24, gg;
+        for (k = Math.max(1, Math.floor(kt)); k < HALF; k++) {
+          gg = k >= kc ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * (k - kt) / (kc - kt));
+          for (c = 0; c < 2; c++) { oRe[c][k] *= gg; oIm[c][k] *= gg; }
+        }
+        oRe[0][HALF] = 0; oRe[1][HALF] = 0;
+      }
+
       /* 4) 합성 스펙트럼을 다시 하나의 복소 스펙트럼으로 패킹 */
       for (k = 0; k <= HALF; k++) {
         var lr = oRe[0][k], li = oIm[0][k];
@@ -1192,10 +1207,10 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
       }
       fft(zRe, zIm, true);
 
-      /* 5) OLA (합성 창 + 0.5 스케일) → pool 로 HOP 샘플 */
+      /* 5) OLA (합성 창 + 0.25 스케일) → pool 로 HOP 샘플 */
       var accL = self.acc[0], accR = self.acc[1];
       for (n = 0; n < N; n++) {
-        var ww = WIN[n] * 0.5;
+        var ww = WIN[n] * 0.25;
         accL[n] += zRe[n] * ww;
         accR[n] += zIm[n] * ww;
       }
@@ -1216,6 +1231,7 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
       }
 
       self.prev = start;
+      self.prevStart = start;
       self.pos += Ha;
       self.fresh = false;
       if (self.pos >= self.len + N) self.stretchDone = true;
@@ -1240,13 +1256,26 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
       var frac = self.poolFrac;
       var w = (self.rHead + self.rCount) % RING;
       var outL = self.ring[0], outR = self.ring[1];
+      var pk2 = 0, vL, vR;
       for (n = 0; n < HOP; n++) {
-        outL[w] = softClip(cubicPool(pl, frac, last));
-        outR[w] = softClip(cubicPool(pr, frac, last));
+        vL = cubicPool(pl, frac, last); vR = cubicPool(pr, frac, last);
+        tmpL[n] = vL; tmpR[n] = vR;
+        if (vL < 0) vL = -vL; if (vR < 0) vR = -vR;
+        if (vL > pk2) pk2 = vL; if (vR > pk2) pk2 = vR;
         frac += pitch;
+      }
+      /* 이 블록의 봉우리가 0.95를 넘으면 그만큼만 부드럽게 줄이고, 천천히 되돌린다 */
+      var g0 = self.limG, g1 = pk2 > 0.95 ? 0.95 / pk2 : 1;
+      if (g1 > g0) g1 = g0 + (g1 - g0) * 0.08;
+      for (n = 0; n < HOP; n++) {
+        var gn = g0 + (g1 - g0) * (n + 1) / HOP;
+        if (g1 < g0) gn = g1;
+        outL[w] = softClip(tmpL[n] * gn);
+        outR[w] = softClip(tmpR[n] * gn);
         w++;
         if (w === RING) w = 0;
       }
+      self.limG = g1;
       self.poolFrac = frac;
       self.rCount += HOP;
 
