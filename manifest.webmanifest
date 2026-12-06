@@ -1,6 +1,6 @@
 {
-  "name": "KeyTok 키톡",
-  "short_name": "키톡",
+  "name": "TovKey 토브키",
+  "short_name": "토브키",
   "description": "MR을 원하는 조성으로 바로 바꿔 재생하는 앱. 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기 지원.",
   "lang": "ko",
   "start_url": "./",
