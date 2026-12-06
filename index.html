@@ -495,8 +495,7 @@ html.solf .tile__root i{display:block;margin-top:1px}
 .cand.is-on{border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent)}
 .field select:focus{outline:none;border-color:var(--accent);background-color:var(--accent-soft)}
 
-/* 휴대폰: 현재 조성 → 재생 → 조성 선택 → 원곡 키 → 내 악기 키 */
-@media (max-width:899px){ .card.ins{order:1} }
+/* 화면 순서: 원곡 키 → 내 악기 키 → 조성 선택 → 현재 조성 → 재생·저장 */
 
 /* ===== TovKey 색상 테마 (기본 파랑→보라) ===== */
 :root{--accent:#2563eb;--accent-2:#6a46f0;--accent-soft:#e8efff;--accent-ink:#ffffff}
@@ -609,6 +608,29 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
 }
 .hd__tag--ko{color:var(--ink-2);background:transparent;border:1px solid var(--line)}
 .hd__sub{white-space:pre-line;line-height:1.5}
+
+/* ===== TovKey 1.0: 세로 여백 약 15~20% 축소 ===== */
+.main{gap:11px}
+@media (min-width:900px){ .main{gap:13px} .col{gap:13px} }
+.card{padding:13px}
+.cardhead{margin-bottom:9px}
+.hd{margin-bottom:10px}
+.guide{margin-bottom:11px}
+.guide li{padding:8px 11px}
+.drop{padding:18px 16px 16px}
+.hero{padding:15px 15px 13px}
+.player{padding:12px 12px 10px}
+.tiles{gap:11px 7px;padding-top:7px}
+.tile{padding:10px 2px 8px}
+.keys__foot{margin-top:9px}
+.fields{margin-top:10px}
+.savebtn{margin-top:10px}
+.foot{margin-top:13px}
+.keyline__root.is-wait{font-size:clamp(1.25rem,5.5vw,1.6rem);font-weight:700;color:var(--ink-2);letter-spacing:-0.01em}
+.tile:disabled{opacity:.45;cursor:default}
+.tile:disabled:active{transform:none}
+.field select:disabled{opacity:.55}
+@media (min-width:900px){ .cols-right{position:sticky;top:12px} }
 </style>
 </head>
 <body>
@@ -661,6 +683,53 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
     </section>
 
     <div class="col cols-left">
+      <section class="card orig">
+        <div class="cardhead">
+          <h2 data-i18n="origTitle">원곡 키</h2>
+        </div>
+        <div class="an">
+          <div class="an__main" id="anMain">파일을 불러오면 자동으로 분석합니다</div>
+          <div class="an__bar"><span id="anBar"></span></div>
+          <div class="an__sub" id="anSub"></div>
+          <div class="cands" id="cands"></div>
+        </div>
+        <div class="fields">
+          <label class="field">
+            <span data-i18n="fKey">조성</span>
+            <select id="origRoot" data-i18n-aria="origRootAria" aria-label="원곡 조성"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="fMode">모드</span>
+            <select id="origMode" data-i18n-aria="origModeAria" aria-label="원곡 모드">
+              <option value="major" data-i18n-cap="major">메이저</option>
+              <option value="minor" data-i18n-cap="minor">마이너</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint" data-i18n="origHint">조성 이름은 모두 내 악기 기준입니다. 분석이 틀렸다면 위 후보를 누르거나 원곡 키를 직접 골라 주세요. 조성 차이는 원곡 키를 기준으로 계산됩니다.</p>
+      </section>
+
+      <section class="card ins">
+        <div class="cardhead">
+          <h2 data-i18n="insTitle">내 악기 키</h2>
+        </div>
+        <div class="seg" role="group" aria-label="악기 키" data-i18n-aria="insGroup" id="insSeg">
+        </div>
+        <p class="ins__hint" id="insHint" data-i18n="insHint">예) 오카리나 C·G·F관 · 클라리넷·트럼펫·테너 색소폰 B♭ · 알토 색소폰 E♭ · 호른 F · 알토 플루트 G. 고른 악기 기준(악보에 적힌 음)으로 조성을 보여 줍니다.</p>
+      </section>
+
+      <section class="card keys">
+        <div class="cardhead">
+          <h2 data-i18n="keysTitle">조성 선택</h2>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <div class="keys__foot">
+          <button class="linkbtn" id="resetKey" type="button" data-i18n="reset">원곡 키로 되돌리기</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="col cols-right">
       <section class="card hero">
         <div class="hero__label" id="heroLabel">현재 조성</div>
         <div class="keyline">
@@ -701,65 +770,14 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
         </div>
         <button class="savebtn" id="saveBtn" type="button" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
-          <span id="saveTxt" data-i18n="save">조옮김 MR 저장</span>
+          <span id="saveTxt" data-i18n="save">조옮김 MR 저장 (MP3)</span>
         </button>
-        <p class="savehint" id="saveHint" data-i18n="saveHint">지금 고른 키와 속도로 MP3 파일을 내려받습니다</p>
-      </section>
-
-      <section class="card ins">
-        <div class="cardhead">
-          <h2 data-i18n="insTitle">내 악기 키</h2>
-        </div>
-        <div class="seg" role="group" aria-label="악기 키" data-i18n-aria="insGroup" id="insSeg">
-        </div>
-        <p class="ins__hint" id="insHint" data-i18n="insHint">예) 오카리나 C·G·F관 · 클라리넷·트럼펫·테너 색소폰 B♭ · 알토 색소폰 E♭ · 호른 F · 알토 플루트 G. 고른 악기 기준(악보에 적힌 음)으로 조성을 보여 줍니다.</p>
-      </section>
-    </div>
-
-    <div class="col cols-right">
-      <section class="card keys">
-        <div class="cardhead">
-          <h2 data-i18n="keysTitle">조성 선택</h2>
-          <div class="seg" role="group" aria-label="조성 모드" data-i18n-aria="modeGroup">
-            <button class="seg__btn is-on" type="button" data-mode="major" aria-pressed="true" data-i18n-cap="major">메이저</button>
-            <button class="seg__btn" type="button" data-mode="minor" aria-pressed="false" data-i18n-cap="minor">마이너</button>
-          </div>
-        </div>
-        <div class="tiles" id="tiles"></div>
-        <div class="keys__foot">
-          <button class="linkbtn" id="resetKey" type="button" data-i18n="reset">원곡 키로 되돌리기</button>
-        </div>
-      </section>
-
-      <section class="card orig">
-        <div class="cardhead">
-          <h2 data-i18n="origTitle">원곡 키</h2>
-        </div>
-        <div class="an">
-          <div class="an__main" id="anMain">파일을 불러오면 자동으로 분석합니다</div>
-          <div class="an__bar"><span id="anBar"></span></div>
-          <div class="an__sub" id="anSub"></div>
-          <div class="cands" id="cands"></div>
-        </div>
-        <div class="fields">
-          <label class="field">
-            <span data-i18n="fKey">조성</span>
-            <select id="origRoot" data-i18n-aria="origRootAria" aria-label="원곡 조성"></select>
-          </label>
-          <label class="field">
-            <span data-i18n="fMode">모드</span>
-            <select id="origMode" data-i18n-aria="origModeAria" aria-label="원곡 모드">
-              <option value="major" data-i18n-cap="major">메이저</option>
-              <option value="minor" data-i18n-cap="minor">마이너</option>
-            </select>
-          </label>
-        </div>
-        <p class="hint" data-i18n="origHint">조성 이름은 모두 내 악기 기준입니다. 분석이 틀렸다면 위 후보를 누르거나 원곡 키를 직접 골라 주세요. 조성 차이는 원곡 키를 기준으로 계산됩니다.</p>
+        <p class="savehint" id="saveHint" data-i18n="saveHint">선택한 조성과 재생 속도가 적용된 MP3 파일을 저장합니다.</p>
       </section>
     </div>
   </main>
 
-  <p class="foot"><span data-i18n="foot1">원곡 키에서는 원본 그대로 재생됩니다 · 재생 속도를 바꾸지 않고 음정만 바뀝니다</span><br><span data-i18n="foot2">음악 파일은 기기 안에서만 처리됩니다</span> · <a href="privacy.html" style="color:inherit" data-i18n="privacy">개인정보처리방침</a><br><span style="opacity:.75">MP3 encoding: <a href="https://lame.sourceforge.io/" style="color:inherit">LAME</a> (LGPL)</span></p>
+  <p class="foot"><span data-i18n="foot1">조옮김과 재생 속도를 각각 독립적으로 조절할 수 있습니다.</span><br><span data-i18n="foot2">음악 파일은 사용자의 기기 안에서 처리됩니다.</span><br><a href="privacy.html" style="color:inherit" data-i18n="privacy">개인정보처리방침</a> · <span>MP3 encoding: <a href="https://lame.sourceforge.io/" style="color:inherit">LAME</a> (LGPL)</span></p>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1506,6 +1524,59 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
       noName: 'no file name', compat: 'compat mode', lang: 'Language'
     },
 
+    ja: {
+      name: '日本語', notes: null,
+      major: 'メジャー', minor: 'マイナー',
+      iv: ['', '短2度', '長2度', '短3度', '長3度', '完全4度', '増4度'],
+      st: function () { return '半音'; },
+      semis: function (s) { return s + ' 半音'; },
+      title: 'TovKey', sub: 'あなたの音楽を、あなたのキーで。',
+      desc: '伴奏（MR）をワンタップで好きなキーに · C・G・F管オカリナや B♭・E♭ 楽器の記譜に対応',
+      dropLead: '伴奏（MR）ファイルを開いてください', pick: 'ファイルを選択', loading: '読み込み中…', change: '別のファイル',
+      cur: '現在のキー', curIns: function (i) { return '現在のキー · ' + i + ' 管の記譜'; },
+      orig: function (k) { return '原曲 ' + k; }, concert: function (k) { return '実音 ' + k; },
+      heroEmpty: '音源ファイルを開くと自動でキーを判定します。',
+      heroRel: function (k) { return '原曲 <b>' + k + '</b> の平行調（同じ音階）· 移調なし'; },
+      heroSame: '原曲と同じキーです。そのまま再生します。',
+      heroSameRoot: '原曲と同じ主音 · 移調なし',
+      heroShift: function (k, iv, up, n, r) {
+        return '原曲 <b>' + k + '</b> から <b>' + iv + (up ? '上' : '下') + '</b>（' + n + ' 半音）· ピッチ ×' + r;
+      },
+      play: '再生', pause: '一時停止', slower: '遅く', faster: '速く',
+      speedReset: '速度、タップで 1.00× に戻す', seekPos: '再生位置',
+      noLoop: 'A–B リピートなし',
+      loop: function (a, b) { return 'リピート ' + a + ' → ' + b; },
+      loopWait: function (a) { return 'A ' + a + ' · B 待ち'; },
+      setA: 'リピート開始点 A を設定', setB: 'リピート終了点 B を設定', clearAria: 'A–B リピートを解除', clear: '解除',
+      insTitle: '私の楽器のキー', insGroup: '楽器のキー',
+      insHint: '例）C・G・F管オカリナ · クラリネット、トランペット、テナーサックス B♭ · アルトサックス E♭ · ホルン F · アルトフルート G。選んだ楽器の記譜音でキーを表示します。',
+      keysTitle: 'キーを選ぶ', modeGroup: '調性', reset: '原曲のキーに戻す',
+      origTitle: '原曲のキー', anEmpty: '音源ファイルを開くと自動でキーを判定します。',
+      anFail: 'キーを判定できませんでした。原曲のキーを選んでください。',
+      anMethod: 'Krumhansl–Schmuckler のキープロファイルで推定します',
+      anAuto: function (k, p) { return '自動判定 <b>' + k + '</b> · 一致度 ' + p + '%'; },
+      anManual: '手動で指定した原曲のキーで計算中です',
+      fKey: 'キー', fMode: '調性', origRootAria: '原曲のキー', origModeAria: '原曲の調性',
+      origHint: 'キー名はすべて楽器の記譜音で表示されます。判定が違う場合は上の候補を押すか、原曲のキーを直接選んでください。移調幅は原曲のキーを基準に計算します。',
+      foot1: 'キーと再生速度はそれぞれ独立して調整できます。',
+      foot2: '音楽ファイルはお使いの端末内で処理されます。', privacy: 'プライバシーポリシー',
+      tileOrig: '原曲', tileRel: '平行調',
+      errRead: 'ファイルを読み込めませんでした。別のファイルを選んでください。',
+      errDecode: 'このファイルは再生できません。MP3・WAV・M4A ファイルを選んでください。',
+      errEngine: 'オーディオエンジンを起動できませんでした。アプリを完全に閉じてから再度開いてください。',
+      errProc: 'オーディオエンジンに問題が発生しました。ファイルを選び直すと互換モードで再生します。',
+      errEmpty: 'ファイルが空です（0バイト）。クラウドにしかない場合は、端末にダウンロードしてから選び直してください。',
+      errGeneric: 'エラーが発生しました。',
+      ldEngine: 'オーディオエンジンを準備中…', ldRead: 'ファイルを読み込み中…',
+      ldDecode: '音声をデコード中…', ldAnalyze: 'キーを判定中…',
+      stereo: 'ステレオ', mono: 'モノラル',
+      tOrig: function (k) { return '原曲のキー：' + k; },
+      tA: function (t) { return 'A 地点 ' + t; },
+      tNeedA: '先に A 地点を設定してください', tBafterA: 'B は A より後に設定してください',
+      tIns: function (i) { return i + ' 管の記譜で表示します'; },
+      noName: 'ファイル名なし', compat: '互換モード', lang: '言語'
+    },
+
     zh: {
       name: '中文', notes: null,
       major: '大调', minor: '小调',
@@ -1819,7 +1890,7 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
       noName: 'без имени', compat: 'режим совместимости', lang: 'Язык'
     }
   };
-  var LANG_ORDER = ['ko', 'en', 'zh', 'es', 'pt', 'id', 'fr', 'ru'];
+  var LANG_ORDER = ['ko', 'en', 'ja', 'zh', 'es', 'pt', 'id', 'fr', 'ru'];
 
   var EXTRA = {
     ko: { g1: '음원 불러오기', g2: '악기·조성 선택', g3: '재생·저장', save: '조옮김 MR 저장', saveHint: '지금 고른 키와 속도로 MP3 파일을 내려받습니다',
@@ -1828,6 +1899,9 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
     en: { g1: 'Open a track', g2: 'Choose instrument & key', g3: 'Play or save', save: 'Save transposed track', saveHint: 'Downloads an MP3 file in the key and speed you chose',
       saving: function (p) { return 'Preparing file… ' + p + '%'; }, saved: 'Track saved',
       saveFail: 'Could not save. Please try again from the app address in your browser.', theme: 'Color theme' },
+    ja: { g1: '音源を開く', g2: '楽器・キーを選ぶ', g3: '再生・保存', save: '移調MRを保存', saveHint: '',
+      saving: function (p) { return '保存ファイルを作成中… ' + p + '%'; }, saved: '保存しました',
+      saveFail: '保存できませんでした。ブラウザでアプリのアドレスを開いて、もう一度お試しください。', theme: 'カラーテーマ' },
     zh: { g1: '打开音频', g2: '选择乐器和调', g3: '播放或保存', save: '保存变调伴奏', saveHint: '按当前调性和速度下载 MP3 文件',
       saving: function (p) { return '正在生成文件… ' + p + '%'; }, saved: '伴奏已保存',
       saveFail: '保存失败，请在浏览器中打开应用地址后重试。', theme: '颜色主题' },
@@ -1848,6 +1922,50 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
       saveFail: 'Не удалось сохранить. Попробуйте снова по адресу приложения в браузере.', theme: 'Цветовая тема' }
   };
   for (var ek in EXTRA) { if (LANGS[ek]) { for (var ekk in EXTRA[ek]) LANGS[ek][ekk] = EXTRA[ek][ekk]; } }
+
+  /* TovKey 1.0 안내 문구 */
+  var V10 = {
+    ko: { save: '조옮김 MR 저장 (MP3)', saveHint: '선택한 조성과 재생 속도가 적용된 MP3 파일을 저장합니다.',
+      foot1: '조옮김과 재생 속도를 각각 독립적으로 조절할 수 있습니다.', foot2: '음악 파일은 사용자의 기기 안에서 처리됩니다.',
+      heroEmpty: '음원 파일을 불러오면 자동으로 조성을 분석합니다.', anEmpty: '음원 파일을 불러오면 자동으로 조성을 분석합니다.',
+      wait: '분석 대기 중', origWait: '원곡 조성: 분석 대기 중',
+      concert: function (k) { return '실제 음원 ' + k; },
+      curIns: function (i) { return '현재 조성 · ' + i + ' 악기 기보'; } },
+    en: { save: 'Save transposed MR (MP3)', saveHint: 'Saves an MP3 file with the chosen key and playback speed.',
+      foot1: 'Key and playback speed can be adjusted independently.', foot2: 'Music files are processed on your own device.',
+      heroEmpty: 'Open an audio file and its key will be analyzed automatically.', anEmpty: 'Open an audio file and its key will be analyzed automatically.',
+      wait: 'Waiting for analysis', origWait: 'Original key: waiting for analysis' },
+    ja: { save: '移調MRを保存 (MP3)', saveHint: '選んだキーと再生速度を反映した MP3 ファイルを保存します。',
+      foot1: 'キーと再生速度はそれぞれ独立して調整できます。', foot2: '音楽ファイルはお使いの端末内で処理されます。',
+      heroEmpty: '音源ファイルを開くと自動でキーを判定します。', anEmpty: '音源ファイルを開くと自動でキーを判定します。',
+      wait: '判定待ち', origWait: '原曲のキー：判定待ち' },
+    zh: { save: '保存变调伴奏 (MP3)', saveHint: '保存应用所选调性和播放速度的 MP3 文件。',
+      foot1: '调性与播放速度可分别独立调节。', foot2: '音乐文件在您的设备内处理。',
+      heroEmpty: '打开音频文件后将自动分析调性。', anEmpty: '打开音频文件后将自动分析调性。',
+      wait: '等待分析', origWait: '原调：等待分析' },
+    es: { save: 'Guardar pista transportada (MP3)', saveHint: 'Guarda un archivo MP3 con el tono y la velocidad elegidos.',
+      foot1: 'El tono y la velocidad se ajustan de forma independiente.', foot2: 'Los archivos de música se procesan en tu propio dispositivo.',
+      heroEmpty: 'Abre un archivo de audio y su tono se analizará automáticamente.', anEmpty: 'Abre un archivo de audio y su tono se analizará automáticamente.',
+      wait: 'Esperando análisis', origWait: 'Tono original: esperando análisis' },
+    pt: { save: 'Salvar playback transposto (MP3)', saveHint: 'Salva um arquivo MP3 com o tom e a velocidade escolhidos.',
+      foot1: 'O tom e a velocidade podem ser ajustados de forma independente.', foot2: 'Os arquivos de música são processados no seu próprio dispositivo.',
+      heroEmpty: 'Abra um arquivo de áudio e o tom será analisado automaticamente.', anEmpty: 'Abra um arquivo de áudio e o tom será analisado automaticamente.',
+      wait: 'Aguardando análise', origWait: 'Tom original: aguardando análise' },
+    id: { save: 'Simpan minus one hasil transpose (MP3)', saveHint: 'Menyimpan file MP3 dengan nada dan kecepatan yang dipilih.',
+      foot1: 'Nada dan kecepatan putar dapat diatur secara terpisah.', foot2: 'File musik diproses di perangkat Anda sendiri.',
+      heroEmpty: 'Buka file audio dan nada dasarnya akan dianalisis otomatis.', anEmpty: 'Buka file audio dan nada dasarnya akan dianalisis otomatis.',
+      wait: 'Menunggu analisis', origWait: 'Nada asli: menunggu analisis' },
+    fr: { save: 'Enregistrer le play-back transposé (MP3)', saveHint: 'Enregistre un fichier MP3 avec la tonalité et la vitesse choisies.',
+      foot1: 'La tonalité et la vitesse se règlent indépendamment.', foot2: 'Les fichiers audio sont traités sur votre propre appareil.',
+      heroEmpty: 'Ouvrez un fichier audio : sa tonalité sera analysée automatiquement.', anEmpty: 'Ouvrez un fichier audio : sa tonalité sera analysée automatiquement.',
+      wait: 'En attente d’analyse', origWait: 'Tonalité d’origine : en attente d’analyse' },
+    ru: { save: 'Сохранить минусовку (MP3)', saveHint: 'Сохраняет MP3-файл в выбранной тональности и темпе.',
+      foot1: 'Тональность и темп настраиваются независимо.', foot2: 'Музыкальные файлы обрабатываются на вашем устройстве.',
+      heroEmpty: 'Откройте аудиофайл — тональность определится автоматически.', anEmpty: 'Откройте аудиофайл — тональность определится автоматически.',
+      wait: 'Ожидание анализа', origWait: 'Исходная тональность: ожидание анализа' }
+  };
+  for (var vk in V10) { if (LANGS[vk]) { for (var vkk in V10[vk]) LANGS[vk][vkk] = V10[vk][vkk]; } }
+
 
 
   function pickLang() {
@@ -2032,10 +2150,6 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
   }
   function restore() {
     try {
-      var r = parseInt(localStorage.getItem('mrkc.root'), 10);
-      if (r >= 0 && r < 12) { state.targetRoot = r; state.origRoot = r; }
-      var m = localStorage.getItem('mrkc.mode');
-      if (m === 'major' || m === 'minor') { state.targetMode = m; state.origMode = m; }
       var ins = parseInt(localStorage.getItem('mrkc.ins'), 10);
       if (INS_LABEL.hasOwnProperty(ins)) state.instr = ins;
       var t = parseFloat(localStorage.getItem('mrkc.tempo'));
@@ -2823,6 +2937,20 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
   }
 
   function paintHero() {
+    if (!state.hasAudio) {
+      elHeroRoot.textContent = T.wait;
+      elHeroRoot.classList.add('is-wait');
+      elHeroMode.textContent = '';
+      $('heroLabel').textContent = T.cur;
+      $('concertPill').hidden = true;
+      elDiffPill.hidden = true;
+      elOrigPill.textContent = T.origWait;
+      elHeroSub.textContent = T.heroEmpty;
+      elResetKey.disabled = true;
+      return;
+    }
+    elHeroRoot.classList.remove('is-wait');
+    elDiffPill.hidden = false;
     elHeroRoot.innerHTML = keyLabelHtml(wRoot(state.targetRoot));
     var transp = state.instr !== 0;
     $('heroLabel').textContent = transp ? T.curIns(INS_LABEL[state.instr]) : T.cur;
@@ -2862,11 +2990,13 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
       var shift = semitoneFor(root, state.targetMode);
       var isRel = state.hasAudio && state.targetMode !== state.origMode
         && root === relativeRoot();
-      b.classList.toggle('is-on', root === state.targetRoot);
-      b.classList.toggle('is-orig', root === state.origRoot);
+      b.disabled = !state.hasAudio;
+      b.classList.toggle('is-on', state.hasAudio && root === state.targetRoot);
+      b.classList.toggle('is-orig', state.hasAudio && root === state.origRoot);
       b.setAttribute('aria-pressed', root === state.targetRoot ? 'true' : 'false');
       var shiftEl = b.querySelector('.tile__shift');
       if (!shiftEl) continue;
+      if (!state.hasAudio) { shiftEl.textContent = '·'; continue; }
       if (root === state.origRoot && state.targetMode === state.origMode) {
         shiftEl.textContent = T.tileOrig;
       } else if (isRel) {
@@ -2885,6 +3015,8 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
 
   function paintAnalysis() {
     var a = state.auto;
+    elOrigRoot.disabled = !state.hasAudio;
+    elOrigMode.disabled = !state.hasAudio;
     if (!a) {
       elAnMain.textContent = state.hasAudio ? T.anFail : T.anEmpty;
       elAnBar.style.width = '0%';
@@ -2947,7 +3079,6 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
       var root = parseInt(t.getAttribute('data-root'), 10);
       if (isNaN(root)) return;
       state.targetRoot = root;
-      store('mrkc.root', root);
       paintHero();
       paintTiles();
       pushParams();
@@ -3006,10 +3137,17 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
     /* 소리(실음)는 그대로 — 표기만 바뀐다 */
   }
 
+  /* 원곡 조성을 고치면: 아직 조옮김 전이면 목표도 원곡으로, 장조·단조는 항상 원곡을 따른다 */
+  function setOrig(r, m) {
+    var untouched = state.targetRoot === state.origRoot;
+    state.origRoot = r;
+    state.origMode = m;
+    if (untouched) state.targetRoot = r;
+    state.targetMode = m;
+  }
   function onOrigChange() {
     var r = parseInt(elOrigRoot.value, 10);
-    if (!isNaN(r)) state.origRoot = r;
-    state.origMode = elOrigMode.value === 'minor' ? 'minor' : 'major';
+    setOrig(isNaN(r) ? state.origRoot : r, elOrigMode.value === 'minor' ? 'minor' : 'major');
     paintHero();
     paintTiles();
     paintAnalysis();
@@ -3144,7 +3282,6 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
       var m = ev.currentTarget.getAttribute('data-mode');
       if (m !== 'major' && m !== 'minor') return;
       state.targetMode = m;
-      store('mrkc.mode', m);
       paintHero();
       paintTiles();
       pushParams();
@@ -3177,8 +3314,7 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
     var r = parseInt(t.getAttribute('data-root'), 10);
     var m = t.getAttribute('data-mode');
     if (isNaN(r) || (m !== 'major' && m !== 'minor')) return;
-    state.origRoot = r;
-    state.origMode = m;
+    setOrig(r, m);
     elOrigRoot.value = String(r);
     elOrigMode.value = m;
     paintHero();
