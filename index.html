@@ -665,7 +665,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
           <span id="saveTxt" data-i18n="save">조옮김 MR 저장</span>
         </button>
-        <p class="savehint" id="saveHint" data-i18n="saveHint">지금 고른 키와 속도로 WAV 파일을 내려받습니다</p>
+        <p class="savehint" id="saveHint" data-i18n="saveHint">지금 고른 키와 속도로 MP3 파일을 내려받습니다</p>
       </section>
 
       <section class="card ins">
@@ -721,7 +721,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
     </div>
   </main>
 
-  <p class="foot"><span data-i18n="foot1">원곡 키에서는 원본 그대로 재생됩니다 · 재생 속도를 바꾸지 않고 음정만 바뀝니다</span><br><span data-i18n="foot2">음악 파일은 기기 안에서만 처리됩니다</span> · <a href="privacy.html" style="color:inherit" data-i18n="privacy">개인정보처리방침</a></p>
+  <p class="foot"><span data-i18n="foot1">원곡 키에서는 원본 그대로 재생됩니다 · 재생 속도를 바꾸지 않고 음정만 바뀝니다</span><br><span data-i18n="foot2">음악 파일은 기기 안에서만 처리됩니다</span> · <a href="privacy.html" style="color:inherit" data-i18n="privacy">개인정보처리방침</a><br><span style="opacity:.75">MP3 encoding: <a href="https://lame.sourceforge.io/" style="color:inherit">LAME</a> (LGPL)</span></p>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1784,28 +1784,28 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
   var LANG_ORDER = ['ko', 'en', 'zh', 'es', 'pt', 'id', 'fr', 'ru'];
 
   var EXTRA = {
-    ko: { g1: 'MR 파일 열기', g2: '내 악기 키와 조성 고르기', g3: '재생하거나 저장하기', save: '조옮김 MR 저장', saveHint: '지금 고른 키와 속도로 WAV 파일을 내려받습니다',
+    ko: { g1: 'MR 파일 열기', g2: '내 악기 키와 조성 고르기', g3: '재생하거나 저장하기', save: '조옮김 MR 저장', saveHint: '지금 고른 키와 속도로 MP3 파일을 내려받습니다',
       saving: function (p) { return '저장 파일 만드는 중… ' + p + '%'; }, saved: 'MR 파일을 저장했습니다',
       saveFail: '저장하지 못했습니다. 앱 주소(브라우저)에서 다시 시도해 주세요.', theme: '색상 테마' },
-    en: { g1: 'Open a backing track', g2: 'Pick your instrument and key', g3: 'Play or save', save: 'Save transposed track', saveHint: 'Downloads a WAV file in the key and speed you chose',
+    en: { g1: 'Open a backing track', g2: 'Pick your instrument and key', g3: 'Play or save', save: 'Save transposed track', saveHint: 'Downloads an MP3 file in the key and speed you chose',
       saving: function (p) { return 'Preparing file… ' + p + '%'; }, saved: 'Track saved',
       saveFail: 'Could not save. Please try again from the app address in your browser.', theme: 'Color theme' },
-    zh: { g1: '打开伴奏文件', g2: '选择乐器调和目标调', g3: '播放或保存', save: '保存变调伴奏', saveHint: '按当前调性和速度下载 WAV 文件',
+    zh: { g1: '打开伴奏文件', g2: '选择乐器调和目标调', g3: '播放或保存', save: '保存变调伴奏', saveHint: '按当前调性和速度下载 MP3 文件',
       saving: function (p) { return '正在生成文件… ' + p + '%'; }, saved: '伴奏已保存',
       saveFail: '保存失败，请在浏览器中打开应用地址后重试。', theme: '颜色主题' },
-    es: { g1: 'Abre una pista', g2: 'Elige tu instrumento y tono', g3: 'Reproduce o guarda', save: 'Guardar pista transportada', saveHint: 'Descarga un archivo WAV en el tono y la velocidad elegidos',
+    es: { g1: 'Abre una pista', g2: 'Elige tu instrumento y tono', g3: 'Reproduce o guarda', save: 'Guardar pista transportada', saveHint: 'Descarga un archivo MP3 en el tono y la velocidad elegidos',
       saving: function (p) { return 'Preparando archivo… ' + p + '%'; }, saved: 'Pista guardada',
       saveFail: 'No se pudo guardar. Inténtalo de nuevo desde la dirección de la app en el navegador.', theme: 'Tema de color' },
-    pt: { g1: 'Abra um playback', g2: 'Escolha seu instrumento e tom', g3: 'Toque ou salve', save: 'Salvar playback transposto', saveHint: 'Baixa um arquivo WAV no tom e na velocidade escolhidos',
+    pt: { g1: 'Abra um playback', g2: 'Escolha seu instrumento e tom', g3: 'Toque ou salve', save: 'Salvar playback transposto', saveHint: 'Baixa um arquivo MP3 no tom e na velocidade escolhidos',
       saving: function (p) { return 'Preparando arquivo… ' + p + '%'; }, saved: 'Playback salvo',
       saveFail: 'Não foi possível salvar. Tente novamente pelo endereço do app no navegador.', theme: 'Tema de cor' },
-    id: { g1: 'Buka file minus one', g2: 'Pilih kunci alat musik dan nada', g3: 'Putar atau simpan', save: 'Simpan minus one hasil transpose', saveHint: 'Mengunduh file WAV dengan nada dan kecepatan yang dipilih',
+    id: { g1: 'Buka file minus one', g2: 'Pilih kunci alat musik dan nada', g3: 'Putar atau simpan', save: 'Simpan minus one hasil transpose', saveHint: 'Mengunduh file MP3 dengan nada dan kecepatan yang dipilih',
       saving: function (p) { return 'Menyiapkan file… ' + p + '%'; }, saved: 'File tersimpan',
       saveFail: 'Gagal menyimpan. Coba lagi dari alamat aplikasi di browser.', theme: 'Tema warna' },
-    fr: { g1: 'Ouvrez un play-back', g2: 'Choisissez votre instrument et la tonalité', g3: 'Écoutez ou enregistrez', save: 'Enregistrer le play-back transposé', saveHint: 'Télécharge un fichier WAV dans la tonalité et la vitesse choisies',
+    fr: { g1: 'Ouvrez un play-back', g2: 'Choisissez votre instrument et la tonalité', g3: 'Écoutez ou enregistrez', save: 'Enregistrer le play-back transposé', saveHint: 'Télécharge un fichier MP3 dans la tonalité et la vitesse choisies',
       saving: function (p) { return 'Préparation du fichier… ' + p + ' %'; }, saved: 'Play-back enregistré',
       saveFail: 'Impossible d’enregistrer. Réessayez depuis l’adresse de l’app dans le navigateur.', theme: 'Thème de couleur' },
-    ru: { g1: 'Откройте минусовку', g2: 'Выберите строй инструмента и тональность', g3: 'Слушайте или сохраните', save: 'Сохранить минусовку', saveHint: 'Скачивает WAV-файл в выбранной тональности и темпе',
+    ru: { g1: 'Откройте минусовку', g2: 'Выберите строй инструмента и тональность', g3: 'Слушайте или сохраните', save: 'Сохранить минусовку', saveHint: 'Скачивает MP3-файл в выбранной тональности и темпе',
       saving: function (p) { return 'Готовим файл… ' + p + '%'; }, saved: 'Минусовка сохранена',
       saveFail: 'Не удалось сохранить. Попробуйте снова по адресу приложения в браузере.', theme: 'Цветовая тема' }
   };
@@ -3215,7 +3215,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
 
 
   /* =========================================================
-     조옮김 MR 저장 (같은 DSP 를 오프라인으로 돌려 WAV 로)
+     조옮김 MR 저장 (같은 DSP 를 오프라인으로 돌려 MP3 로)
      ========================================================= */
   var srcAudio = null;
   var exporting = false;
@@ -3230,19 +3230,52 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
     if (state.tempo !== 1) tag += '_' + state.tempo.toFixed(2) + 'x';
     return tag;
   }
-  function encodeWav(L, R, n, sr) {
-    var buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf), o = 0, i, x;
-    function str(t) { for (var k = 0; k < t.length; k++) v.setUint8(o++, t.charCodeAt(k)); }
-    str('RIFF'); v.setUint32(o, 36 + n * 4, true); o += 4; str('WAVE'); str('fmt ');
-    v.setUint32(o, 16, true); o += 4; v.setUint16(o, 1, true); o += 2; v.setUint16(o, 2, true); o += 2;
-    v.setUint32(o, sr, true); o += 4; v.setUint32(o, sr * 4, true); o += 4; v.setUint16(o, 4, true); o += 2;
-    v.setUint16(o, 16, true); o += 2; str('data'); v.setUint32(o, n * 4, true); o += 4;
-    for (i = 0; i < n; i++) {
-      x = L[i]; x = x < -1 ? -1 : (x > 1 ? 1 : x); v.setInt16(o, x < 0 ? x * 32768 : x * 32767, true); o += 2;
-      x = R[i]; x = x < -1 ? -1 : (x > 1 ? 1 : x); v.setInt16(o, x < 0 ? x * 32768 : x * 32767, true); o += 2;
-    }
-    return new Blob([buf], { type: 'audio/wav' });
+  /* MP3 인코더(LAME, LGPL)는 저장할 때만 불러온다 */
+  var lamePromise = null;
+  function loadLame() {
+    if (window.lamejs && window.lamejs.Mp3Encoder) return Promise.resolve(window.lamejs);
+    if (lamePromise) return lamePromise;
+    lamePromise = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = 'vendor/lame.min.js';
+      sc.onload = function () { if (window.lamejs && window.lamejs.Mp3Encoder) resolve(window.lamejs); else reject(new Error('lamejs')); };
+      sc.onerror = function () { lamePromise = null; reject(new Error('lamejs load')); };
+      document.head.appendChild(sc);
+    });
+    return lamePromise;
   }
+  function encodeMp3(lj, L, R, n, sr, onProgress, onDone, onFail) {
+    var enc;
+    try { enc = new lj.Mp3Encoder(2, sr, 192); } catch (e) { onFail(e); return; }
+    var CH = 1152 * 20, i = 0, parts = [];
+    var l16 = new Int16Array(CH), r16 = new Int16Array(CH);
+    function to16(src, dst, off, len) {
+      for (var k = 0; k < len; k++) {
+        var x = src[off + k];
+        x = x < -1 ? -1 : (x > 1 ? 1 : x);
+        dst[k] = x < 0 ? x * 32768 : x * 32767;
+      }
+    }
+    function step() {
+      try {
+        var t0 = Date.now();
+        while (i < n && Date.now() - t0 < 40) {
+          var len = Math.min(CH, n - i);
+          to16(L, l16, i, len);
+          to16(R, r16, i, len);
+          var out = enc.encodeBuffer(l16.subarray(0, len), r16.subarray(0, len));
+          if (out.length) parts.push(new Uint8Array(out));
+          i += len;
+        }
+        if (i < n) { onProgress(i / n); setTimeout(step, 0); return; }
+        var fin = enc.flush();
+        if (fin.length) parts.push(new Uint8Array(fin));
+        onDone(new Blob(parts, { type: 'audio/mpeg' }));
+      } catch (e) { onFail(e); }
+    }
+    step();
+  }
+
   function exportMR() {
     if (!srcAudio || exporting || !state.hasAudio) return;
     exporting = true;
@@ -3273,23 +3306,28 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
           n += take;
         }
         if (core.playing && n < cap) {
-          txt.textContent = T.saving(Math.min(99, Math.round(n / est * 100)));
+          txt.textContent = T.saving(Math.min(60, Math.round(n / est * 60)));
           setTimeout(step, 0);
           return;
         }
         var end = n;
         while (end > 0 && Math.abs(L[end - 1]) < 1e-5 && Math.abs(R[end - 1]) < 1e-5) end--;
-        var blob = encodeWav(L, R, end, srcAudio.sr);
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = safeName(state.fileName) + '_TovKey_' + keyFileTag() + '.wav';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
-        toast(T.saved);
-        done(true);
+        loadLame().then(function (lj) {
+          encodeMp3(lj, L, R, end, srcAudio.sr, function (p) {
+            txt.textContent = T.saving(60 + Math.round(p * 39));
+          }, function (blob) {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = safeName(state.fileName) + '_TovKey_' + keyFileTag() + '.mp3';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+            toast(T.saved);
+            done(true);
+          }, function () { done(false); });
+        }, function () { done(false); });
       } catch (e) {
         done(false);
       }
