@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>TovKey 토브키</title>
-<meta name="theme-color" content="#5b47e0" />
+<meta name="theme-color" content="#2f6df6" />
 <meta name="description" content="TovKey 토브키 — MR을 원하는 조성으로 바로 바꿔 재생 · 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="icons/icon-192.png" />
@@ -497,15 +497,102 @@ html.solf .tile__root i{display:block;margin-top:1px}
 
 /* 휴대폰: 현재 조성 → 재생 → 조성 선택 → 원곡 키 → 내 악기 키 */
 @media (max-width:899px){ .card.ins{order:1} }
+
+/* ===== TovKey 색상 테마 (기본 파랑→보라) ===== */
+:root{--accent:#2f6df6;--accent-2:#6a46f0;--accent-soft:#e8efff;--accent-ink:#ffffff}
+html[data-color=purple]{--accent:#5b47e0;--accent-2:#9b4be6;--accent-soft:#eeebfd}
+html[data-color=pink]{--accent:#d93d86;--accent-2:#9b4be6;--accent-soft:#fdebf3}
+html[data-color=green]{--accent:#0c9a74;--accent-2:#2f6df6;--accent-soft:#e2f5ee}
+html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e2}
+@media (prefers-color-scheme: dark){
+  :root{--accent:#6f9bff;--accent-2:#a08bff;--accent-soft:#1a2342;--accent-ink:#0d1020}
+  html[data-color=purple]{--accent:#8b78ff;--accent-2:#c08bff;--accent-soft:#221d3a}
+  html[data-color=pink]{--accent:#ff7fb5;--accent-2:#c08bff;--accent-soft:#3a1d2c}
+  html[data-color=green]{--accent:#3bd6a0;--accent-2:#6f9bff;--accent-soft:#143229}
+  html[data-color=orange]{--accent:#ffa24d;--accent-2:#ff7fb5;--accent-soft:#3a2814}
+}
+.cardhead h2,.hero .hero__label,.btn--primary,.playbtn,.stepbtn,.drop__icon{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2))
+}
+.hd{align-items:center}
+.hd__logo{width:30px;height:30px;flex:0 0 auto;border-radius:9px;box-shadow:0 6px 14px -8px var(--accent)}
+.hd h1{
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px;font-weight:800
+}
+.hd__tools{margin-left:auto;display:flex;align-items:center;gap:10px}
+.hd__tools .lang{margin-left:0}
+.themes{display:flex;gap:2px}
+.tdot{
+  width:30px;height:30px;padding:0;border:0;background:transparent;display:grid;place-items:center;border-radius:50%
+}
+.tdot i{
+  display:block;width:20px;height:20px;border-radius:50%;
+  box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)
+}
+.tdot.is-on i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.tdot:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* ===== 조옮김 MR 저장 ===== */
+.savebtn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  margin-top:12px;padding:13px 16px;border:0;border-radius:14px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));color:var(--accent-ink);
+  font-size:15px;font-weight:750;box-shadow:0 12px 24px -14px var(--accent);
+  transition:transform .12s ease,opacity .15s
+}
+.savebtn:active{transform:scale(.98)}
+.savebtn:disabled{opacity:.4;box-shadow:none;cursor:default}
+.savebtn svg{width:18px;height:18px;flex:0 0 auto}
+.savehint{margin:7px 2px 0;font-size:11.5px;color:var(--ink-3);text-align:center;line-height:1.45}
+
+/* ===== 큰 글씨 · 쉬운 안내 ===== */
+.hd__sub{font-size:14px;color:var(--ink-2)}
+.drop__lead{font-size:17px}.drop__sub{font-size:13px}
+.file__name{font-size:15px}.file__detail{font-size:12.5px}
+.player__time{font-size:14px}.player__time b{font-size:16px}
+.loopinfo{font-size:13.5px}
+.tile__root{font-size:16.5px}.tile__shift{font-size:12px}.tile__badge{font-size:10px}
+.ins__hint,.hint,.an__sub,.savehint{font-size:13px;line-height:1.55}
+.an__main{font-size:14.5px}.cand{font-size:13px}
+.seg__btn{font-size:14px}.linkbtn{font-size:14px}
+.hero__sub{font-size:14px}
+.foot{font-size:12.5px}
+.guide{
+  list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 14px;padding:0
+}
+.guide li{
+  flex:1 1 180px;display:flex;align-items:center;gap:9px;
+  padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);
+  font-size:14.5px;font-weight:650;color:var(--ink)
+}
+.guide b{
+  flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-ink);font-size:13.5px
+}
+@media (max-width:600px){
+  .guide{gap:6px}
+  .guide li{flex:1 1 0;flex-direction:column;justify-content:flex-start;text-align:center;gap:5px;padding:9px 6px;font-size:13px;line-height:1.3}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hd">
+    <svg class="hd__logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b8cff"/><stop offset="1" stop-color="#5a3df0"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"><path d="M118 214 A146 146 0 0 1 362 128"/><path d="M396 316 A146 146 0 0 1 150 384"/></g><path d="M392 92 L388 168 L322 136 Z" fill="#fff"/><path d="M120 420 L124 344 L190 376 Z" fill="#fff"/><path d="M168 190 H318 V232 H268 V352 H218 V232 H168 Z" fill="#fff"/><g fill="#fff" transform="translate(-8 -4)"><ellipse cx="322" cy="330" rx="27" ry="21" transform="rotate(-20 322 330)"/><rect x="337" y="232" width="14" height="96" rx="5"/><path d="M344 232 C372 240 392 254 384 288 C378 268 364 262 344 262 Z"/></g></svg>
     <h1 data-i18n="title">TovKey 토브키</h1>
     <p class="hd__sub" data-i18n="sub">조성으로 바로 바꿔 재생</p>
-    <select class="lang" id="langSel" aria-label="Language"></select>
+    <div class="hd__tools">
+      <div class="themes" id="themes" role="group" aria-label="Color"></div>
+      <select class="lang" id="langSel" aria-label="Language"></select>
+    </div>
   </header>
+
+  <ol class="guide" id="guide">
+    <li><b>1</b><span data-i18n="g1">MR 파일 열기</span></li>
+    <li><b>2</b><span data-i18n="g2">내 악기 키와 조성 고르기</span></li>
+    <li><b>3</b><span data-i18n="g3">재생하거나 저장하기</span></li>
+  </ol>
 
   <main class="main">
     <section class="card file is-empty" id="fileCard">
@@ -574,6 +661,11 @@ html.solf .tile__root i{display:block;margin-top:1px}
             <button class="ghost" id="loopClear" type="button" data-i18n="clear" data-i18n-aria="clearAria" aria-label="구간 반복 해제" disabled>해제</button>
           </div>
         </div>
+        <button class="savebtn" id="saveBtn" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span id="saveTxt" data-i18n="save">조옮김 MR 저장</span>
+        </button>
+        <p class="savehint" id="saveHint" data-i18n="saveHint">지금 고른 키와 속도로 WAV 파일을 내려받습니다</p>
       </section>
 
       <section class="card ins">
@@ -1691,6 +1783,35 @@ html.solf .tile__root i{display:block;margin-top:1px}
   };
   var LANG_ORDER = ['ko', 'en', 'zh', 'es', 'pt', 'id', 'fr', 'ru'];
 
+  var EXTRA = {
+    ko: { g1: 'MR 파일 열기', g2: '내 악기 키와 조성 고르기', g3: '재생하거나 저장하기', save: '조옮김 MR 저장', saveHint: '지금 고른 키와 속도로 WAV 파일을 내려받습니다',
+      saving: function (p) { return '저장 파일 만드는 중… ' + p + '%'; }, saved: 'MR 파일을 저장했습니다',
+      saveFail: '저장하지 못했습니다. 앱 주소(브라우저)에서 다시 시도해 주세요.', theme: '색상 테마' },
+    en: { g1: 'Open a backing track', g2: 'Pick your instrument and key', g3: 'Play or save', save: 'Save transposed track', saveHint: 'Downloads a WAV file in the key and speed you chose',
+      saving: function (p) { return 'Preparing file… ' + p + '%'; }, saved: 'Track saved',
+      saveFail: 'Could not save. Please try again from the app address in your browser.', theme: 'Color theme' },
+    zh: { g1: '打开伴奏文件', g2: '选择乐器调和目标调', g3: '播放或保存', save: '保存变调伴奏', saveHint: '按当前调性和速度下载 WAV 文件',
+      saving: function (p) { return '正在生成文件… ' + p + '%'; }, saved: '伴奏已保存',
+      saveFail: '保存失败，请在浏览器中打开应用地址后重试。', theme: '颜色主题' },
+    es: { g1: 'Abre una pista', g2: 'Elige tu instrumento y tono', g3: 'Reproduce o guarda', save: 'Guardar pista transportada', saveHint: 'Descarga un archivo WAV en el tono y la velocidad elegidos',
+      saving: function (p) { return 'Preparando archivo… ' + p + '%'; }, saved: 'Pista guardada',
+      saveFail: 'No se pudo guardar. Inténtalo de nuevo desde la dirección de la app en el navegador.', theme: 'Tema de color' },
+    pt: { g1: 'Abra um playback', g2: 'Escolha seu instrumento e tom', g3: 'Toque ou salve', save: 'Salvar playback transposto', saveHint: 'Baixa um arquivo WAV no tom e na velocidade escolhidos',
+      saving: function (p) { return 'Preparando arquivo… ' + p + '%'; }, saved: 'Playback salvo',
+      saveFail: 'Não foi possível salvar. Tente novamente pelo endereço do app no navegador.', theme: 'Tema de cor' },
+    id: { g1: 'Buka file minus one', g2: 'Pilih kunci alat musik dan nada', g3: 'Putar atau simpan', save: 'Simpan minus one hasil transpose', saveHint: 'Mengunduh file WAV dengan nada dan kecepatan yang dipilih',
+      saving: function (p) { return 'Menyiapkan file… ' + p + '%'; }, saved: 'File tersimpan',
+      saveFail: 'Gagal menyimpan. Coba lagi dari alamat aplikasi di browser.', theme: 'Tema warna' },
+    fr: { g1: 'Ouvrez un play-back', g2: 'Choisissez votre instrument et la tonalité', g3: 'Écoutez ou enregistrez', save: 'Enregistrer le play-back transposé', saveHint: 'Télécharge un fichier WAV dans la tonalité et la vitesse choisies',
+      saving: function (p) { return 'Préparation du fichier… ' + p + ' %'; }, saved: 'Play-back enregistré',
+      saveFail: 'Impossible d’enregistrer. Réessayez depuis l’adresse de l’app dans le navigateur.', theme: 'Thème de couleur' },
+    ru: { g1: 'Откройте минусовку', g2: 'Выберите строй инструмента и тональность', g3: 'Слушайте или сохраните', save: 'Сохранить минусовку', saveHint: 'Скачивает WAV-файл в выбранной тональности и темпе',
+      saving: function (p) { return 'Готовим файл… ' + p + '%'; }, saved: 'Минусовка сохранена',
+      saveFail: 'Не удалось сохранить. Попробуйте снова по адресу приложения в браузере.', theme: 'Цветовая тема' }
+  };
+  for (var ek in EXTRA) { if (LANGS[ek]) { for (var ekk in EXTRA[ek]) LANGS[ek][ekk] = EXTRA[ek][ekk]; } }
+
+
   function pickLang() {
     try {
       var saved = localStorage.getItem('mrkc.lang');
@@ -2433,7 +2554,12 @@ html.solf .tile__root i{display:block;margin-top:1px}
     }
     var payload;
     var transfer = [];
-    if (!shared) {
+    srcAudio = { chans: chans, length: buf.length, sr: buf.sampleRate, ch: buf.numberOfChannels };
+    if (!shared && engineKind === 'audioworklet') {
+      /* 원본은 저장(내보내기)용으로 남기고 사본을 워클릿에 보낸다 */
+      payload = [];
+      for (c = 0; c < chans.length; c++) { payload.push(chans[c].slice()); transfer.push(payload[c].buffer); }
+    } else if (!shared) {
       payload = chans;
       /* 워클릿은 전송(transfer)으로 메모리를 아낀다. 호환 모드는 같은 스레드라 그대로 참조. */
       if (engineKind === 'audioworklet') {
@@ -2629,6 +2755,8 @@ html.solf .tile__root i{display:block;margin-top:1px}
       ? '<path d="M8 5h3.2v14H8zm4.8 0H16v14h-3.2z"/>'
       : '<path d="M8 5.2v13.6l11-6.8z"/>';
     elPlay.setAttribute('aria-label', state.playing ? T.pause : T.play);
+    var sb = $('saveBtn');
+    if (sb) sb.disabled = !state.hasAudio || !srcAudio || exporting;
   }
 
   function paintTime() {
@@ -3055,6 +3183,7 @@ html.solf .tile__root i{display:block;margin-top:1px}
     }
     var sel = $('langSel');
     sel.setAttribute('aria-label', T.lang);
+    var th = $('themes'); if (th) th.setAttribute('aria-label', T.theme);
     sel.value = LANG;
   }
 
@@ -3084,10 +3213,140 @@ html.solf .tile__root i{display:block;margin-top:1px}
     renderAll();
   }
 
+
+  /* =========================================================
+     조옮김 MR 저장 (같은 DSP 를 오프라인으로 돌려 WAV 로)
+     ========================================================= */
+  var srcAudio = null;
+  var exporting = false;
+
+  function safeName(s) {
+    return String(s || 'MR').replace(/\.[^.]+$/, '').replace(/[^0-9A-Za-zÀ-ɏЀ-ӿ぀-ヿ㐀-鿿가-힣 ._-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'MR';
+  }
+  function keyFileTag() {
+    var n = LETTER_NAMES[wRoot(state.targetRoot)][0].replace('#', 'sharp');
+    var tag = n + (state.targetMode === 'minor' ? 'm' : '');
+    if (state.instr) tag += '_in' + LETTER_NAMES[state.instr][0].replace('#', 'sharp');
+    if (state.tempo !== 1) tag += '_' + state.tempo.toFixed(2) + 'x';
+    return tag;
+  }
+  function encodeWav(L, R, n, sr) {
+    var buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf), o = 0, i, x;
+    function str(t) { for (var k = 0; k < t.length; k++) v.setUint8(o++, t.charCodeAt(k)); }
+    str('RIFF'); v.setUint32(o, 36 + n * 4, true); o += 4; str('WAVE'); str('fmt ');
+    v.setUint32(o, 16, true); o += 4; v.setUint16(o, 1, true); o += 2; v.setUint16(o, 2, true); o += 2;
+    v.setUint32(o, sr, true); o += 4; v.setUint32(o, sr * 4, true); o += 4; v.setUint16(o, 4, true); o += 2;
+    v.setUint16(o, 16, true); o += 2; str('data'); v.setUint32(o, n * 4, true); o += 4;
+    for (i = 0; i < n; i++) {
+      x = L[i]; x = x < -1 ? -1 : (x > 1 ? 1 : x); v.setInt16(o, x < 0 ? x * 32768 : x * 32767, true); o += 2;
+      x = R[i]; x = x < -1 ? -1 : (x > 1 ? 1 : x); v.setInt16(o, x < 0 ? x * 32768 : x * 32767, true); o += 2;
+    }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+  function exportMR() {
+    if (!srcAudio || exporting || !state.hasAudio) return;
+    exporting = true;
+    paintPlay();
+    var txt = $('saveTxt');
+    var core = new MRCore(srcAudio.sr, function () {});
+    core.handle({ type: 'load', channels: srcAudio.chans, length: srcAudio.length });
+    core.handle({ type: 'params', pitch: pitchRatio(), tempo: state.tempo });
+    core.handle({ type: 'play' });
+    var est = Math.ceil(srcAudio.length / state.tempo) + 16384;
+    var cap = est + 65536;
+    var L = new Float32Array(cap), R = new Float32Array(cap);
+    var BL = 4096, bl = new Float32Array(BL), br = new Float32Array(BL), n = 0;
+    function done(ok) {
+      exporting = false;
+      txt.textContent = T.save;
+      paintPlay();
+      if (!ok) toast(T.saveFail);
+    }
+    function step() {
+      try {
+        var t0 = Date.now();
+        while (core.playing && n < cap && Date.now() - t0 < 40) {
+          core.process([bl, br]);
+          var take = Math.min(BL, cap - n);
+          L.set(bl.subarray(0, take), n);
+          R.set(br.subarray(0, take), n);
+          n += take;
+        }
+        if (core.playing && n < cap) {
+          txt.textContent = T.saving(Math.min(99, Math.round(n / est * 100)));
+          setTimeout(step, 0);
+          return;
+        }
+        var end = n;
+        while (end > 0 && Math.abs(L[end - 1]) < 1e-5 && Math.abs(R[end - 1]) < 1e-5) end--;
+        var blob = encodeWav(L, R, end, srcAudio.sr);
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = safeName(state.fileName) + '_TovKey_' + keyFileTag() + '.wav';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+        toast(T.saved);
+        done(true);
+      } catch (e) {
+        done(false);
+      }
+    }
+    txt.textContent = T.saving(0);
+    setTimeout(step, 30);
+  }
+
+  /* =========================================================
+     색상 테마
+     ========================================================= */
+  var THEMES = [
+    { id: 'blue', c: 'linear-gradient(135deg,#2f6df6,#6a46f0)' },
+    { id: 'purple', c: '#5b47e0' },
+    { id: 'pink', c: '#d93d86' },
+    { id: 'green', c: '#0c9a74' },
+    { id: 'orange', c: '#e56d0c' }
+  ];
+  var curTheme = 'blue';
+  function setTheme(id, save) {
+    var ok = false;
+    for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) ok = true;
+    if (!ok) id = 'blue';
+    curTheme = id;
+    if (id === 'blue') document.documentElement.removeAttribute('data-color');
+    else document.documentElement.setAttribute('data-color', id);
+    var bs = document.querySelectorAll('.tdot');
+    for (var j = 0; j < bs.length; j++) {
+      var on = bs[j].getAttribute('data-c') === id;
+      bs[j].classList.toggle('is-on', on);
+      bs[j].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var mt = document.querySelector('meta[name="theme-color"]');
+    if (mt) { try { mt.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2f6df6'); } catch (e) {} }
+    if (save) store('mrkc.color', id);
+  }
+  function buildThemes() {
+    var box = $('themes'), html = '';
+    for (var i = 0; i < THEMES.length; i++) {
+      html += '<button class="tdot" type="button" data-c="' + THEMES[i].id + '" aria-label="' + THEMES[i].id + '"><i style="background:' + THEMES[i].c + '"></i></button>';
+    }
+    box.innerHTML = html;
+    box.addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('.tdot') : null;
+      if (t) setTheme(t.getAttribute('data-c'), true);
+    });
+    var saved = null;
+    try { saved = localStorage.getItem('mrkc.color'); } catch (e) {}
+    setTheme(saved || 'blue', false);
+  }
+
   /* =========================================================
      시작
      ========================================================= */
   buildLangSelect();
+  buildThemes();
+  $('saveBtn').addEventListener('click', exportMR);
   applyStatic();
   restore();
   buildTiles();
