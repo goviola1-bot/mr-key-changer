@@ -76,6 +76,15 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
   letter-spacing:-0.02em;
 }
 .hd__sub{margin:0;color:var(--ink-3);font-size:12.5px;font-weight:500}
+.hd{flex-wrap:wrap}
+.lang{
+  margin-left:auto;align-self:center;
+  border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink-2);
+  font-size:12.5px;font-weight:600;padding:5px 8px;max-width:46vw;
+}
+.lang:focus{outline:none;border-color:var(--accent)}
+/* 도레미 표기 언어는 이명동음을 두 줄로 */
+html.solf .tile__root i{display:block;margin-top:1px}
 
 /* ---------- layout ---------- */
 .main{display:flex;flex-direction:column;gap:14px}
@@ -493,8 +502,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 <body>
 <div class="wrap">
   <header class="hd">
-    <h1>MR 키 체인저</h1>
-    <p class="hd__sub">조성으로 바로 바꿔 재생</p>
+    <h1 data-i18n="title">MR 키 체인저</h1>
+    <p class="hd__sub" data-i18n="sub">조성으로 바로 바꿔 재생</p>
+    <select class="lang" id="langSel" aria-label="Language"></select>
   </header>
 
   <main class="main">
@@ -507,21 +517,21 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
             <path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>
           </svg>
         </div>
-        <p class="drop__lead">MR 파일을 불러오세요</p>
+        <p class="drop__lead" data-i18n="dropLead">MR 파일을 불러오세요</p>
         <p class="drop__sub">MP3 · WAV · M4A · AAC · FLAC · OGG</p>
-        <button class="btn btn--primary" id="pickBtn" type="button">파일 선택</button>
+        <button class="btn btn--primary" id="pickBtn" type="button" data-i18n="pick">파일 선택</button>
         <input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" hidden>
       </div>
       <div class="file__loading" id="fileLoading" hidden>
         <div class="spin" aria-hidden="true"></div>
-        <p id="loadingText">불러오는 중…</p>
+        <p id="loadingText" data-i18n="loading">불러오는 중…</p>
       </div>
       <div class="file__loaded" id="fileLoaded" hidden>
         <div class="file__meta">
           <div class="file__name" id="fileName">—</div>
           <div class="file__detail" id="fileDetail">—</div>
         </div>
-        <button class="btn btn--ghost" id="changeBtn" type="button">다른 파일</button>
+        <button class="btn btn--ghost" id="changeBtn" type="button" data-i18n="change">다른 파일</button>
       </div>
     </section>
 
@@ -550,50 +560,50 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
           </div>
           <div class="player__spacer"></div>
           <div class="speed">
-            <button class="stepbtn" id="tempoDown" type="button" aria-label="속도 느리게">−</button>
-            <button class="speedval" id="tempoVal" type="button" aria-label="속도, 눌러서 1.00배속으로">1.00×</button>
-            <button class="stepbtn" id="tempoUp" type="button" aria-label="속도 빠르게">+</button>
+            <button class="stepbtn" id="tempoDown" type="button" data-i18n-aria="slower" aria-label="속도 느리게">−</button>
+            <button class="speedval" id="tempoVal" type="button" data-i18n-aria="speedReset" aria-label="속도, 눌러서 1.00배속으로">1.00×</button>
+            <button class="stepbtn" id="tempoUp" type="button" data-i18n-aria="faster" aria-label="속도 빠르게">+</button>
           </div>
         </div>
-        <input class="seek" id="seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="재생 위치" disabled>
+        <input class="seek" id="seek" type="range" min="0" max="100" step="0.01" value="0" data-i18n-aria="seekPos" aria-label="재생 위치" disabled>
         <div class="player__bottom">
           <div class="loopinfo" id="loopInfo">구간 반복 없음</div>
           <div class="loopbtns">
-            <button class="ghost" id="loopA" type="button" aria-label="반복 시작점 A 설정">A</button>
-            <button class="ghost" id="loopB" type="button" aria-label="반복 끝점 B 설정">B</button>
-            <button class="ghost" id="loopClear" type="button" aria-label="구간 반복 해제" disabled>해제</button>
+            <button class="ghost" id="loopA" type="button" data-i18n-aria="setA" aria-label="반복 시작점 A 설정">A</button>
+            <button class="ghost" id="loopB" type="button" data-i18n-aria="setB" aria-label="반복 끝점 B 설정">B</button>
+            <button class="ghost" id="loopClear" type="button" data-i18n="clear" data-i18n-aria="clearAria" aria-label="구간 반복 해제" disabled>해제</button>
           </div>
         </div>
       </section>
 
       <section class="card ins">
         <div class="cardhead">
-          <h2>내 악기 키</h2>
+          <h2 data-i18n="insTitle">내 악기 키</h2>
         </div>
-        <div class="seg" role="group" aria-label="악기 키" id="insSeg">
+        <div class="seg" role="group" aria-label="악기 키" data-i18n-aria="insGroup" id="insSeg">
         </div>
-        <p class="ins__hint" id="insHint">예) 오카리나 C·G·F관 · 클라리넷·트럼펫·테너 색소폰 B♭ · 알토 색소폰 E♭ · 호른 F · 알토 플루트 G. 고른 악기 기준(악보에 적힌 음)으로 조성을 보여 줍니다.</p>
+        <p class="ins__hint" id="insHint" data-i18n="insHint">예) 오카리나 C·G·F관 · 클라리넷·트럼펫·테너 색소폰 B♭ · 알토 색소폰 E♭ · 호른 F · 알토 플루트 G. 고른 악기 기준(악보에 적힌 음)으로 조성을 보여 줍니다.</p>
       </section>
     </div>
 
     <div class="col cols-right">
       <section class="card keys">
         <div class="cardhead">
-          <h2>조성 선택</h2>
-          <div class="seg" role="group" aria-label="조성 모드">
-            <button class="seg__btn is-on" type="button" data-mode="major" aria-pressed="true">메이저</button>
-            <button class="seg__btn" type="button" data-mode="minor" aria-pressed="false">마이너</button>
+          <h2 data-i18n="keysTitle">조성 선택</h2>
+          <div class="seg" role="group" aria-label="조성 모드" data-i18n-aria="modeGroup">
+            <button class="seg__btn is-on" type="button" data-mode="major" aria-pressed="true" data-i18n-cap="major">메이저</button>
+            <button class="seg__btn" type="button" data-mode="minor" aria-pressed="false" data-i18n-cap="minor">마이너</button>
           </div>
         </div>
         <div class="tiles" id="tiles"></div>
         <div class="keys__foot">
-          <button class="linkbtn" id="resetKey" type="button">원곡 키로 되돌리기</button>
+          <button class="linkbtn" id="resetKey" type="button" data-i18n="reset">원곡 키로 되돌리기</button>
         </div>
       </section>
 
       <section class="card orig">
         <div class="cardhead">
-          <h2>원곡 키</h2>
+          <h2 data-i18n="origTitle">원곡 키</h2>
         </div>
         <div class="an">
           <div class="an__main" id="anMain">파일을 불러오면 자동으로 분석합니다</div>
@@ -603,23 +613,23 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
         </div>
         <div class="fields">
           <label class="field">
-            <span>조성</span>
-            <select id="origRoot" aria-label="원곡 조성"></select>
+            <span data-i18n="fKey">조성</span>
+            <select id="origRoot" data-i18n-aria="origRootAria" aria-label="원곡 조성"></select>
           </label>
           <label class="field">
-            <span>모드</span>
-            <select id="origMode" aria-label="원곡 모드">
-              <option value="major">메이저</option>
-              <option value="minor">마이너</option>
+            <span data-i18n="fMode">모드</span>
+            <select id="origMode" data-i18n-aria="origModeAria" aria-label="원곡 모드">
+              <option value="major" data-i18n-cap="major">메이저</option>
+              <option value="minor" data-i18n-cap="minor">마이너</option>
             </select>
           </label>
         </div>
-        <p class="hint">조성 이름은 모두 내 악기 기준입니다. 분석이 틀렸다면 위 후보를 누르거나 원곡 키를 직접 골라 주세요. 조성 차이는 원곡 키를 기준으로 계산됩니다.</p>
+        <p class="hint" data-i18n="origHint">조성 이름은 모두 내 악기 기준입니다. 분석이 틀렸다면 위 후보를 누르거나 원곡 키를 직접 골라 주세요. 조성 차이는 원곡 키를 기준으로 계산됩니다.</p>
       </section>
     </div>
   </main>
 
-  <p class="foot">원곡 키에서는 원본 그대로 재생됩니다 · 재생 속도를 바꾸지 않고 음정만 바뀝니다<br>음악 파일은 기기 안에서만 처리됩니다 · <a href="privacy.html" style="color:inherit">개인정보처리방침</a></p>
+  <p class="foot"><span data-i18n="foot1">원곡 키에서는 원본 그대로 재생됩니다 · 재생 속도를 바꾸지 않고 음정만 바뀝니다</span><br><span data-i18n="foot2">음악 파일은 기기 안에서만 처리됩니다</span> · <a href="privacy.html" style="color:inherit" data-i18n="privacy">개인정보처리방침</a></p>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1232,18 +1242,496 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
   /* =========================================================
      상수
      ========================================================= */
-  var NAMES = [
+
+  /* =========================================================
+     언어 — 한국어 · English · 中文 · Español · Português ·
+            Bahasa Indonesia · Français · Русский
+     음이름: 영어권·중국어·인도네시아어·한국어는 C D E,
+            스페인어·포르투갈어·프랑스어·러시아어는 Do Re Mi
+     ========================================================= */
+  var LETTER_NAMES = [
     ['C'], ['C#', 'Db'], ['D'], ['D#', 'Eb'], ['E'], ['F'],
     ['F#', 'Gb'], ['G'], ['G#', 'Ab'], ['A'], ['A#', 'Bb'], ['B']
   ];
-  var MODE_LABEL = { major: '메이저', minor: '마이너' };
-  var INS_LABEL = { 0: 'C', 1: 'D♭', 2: 'D', 3: 'E♭', 4: 'E', 5: 'F', 6: 'F♯', 7: 'G', 8: 'A♭', 9: 'A', 10: 'B♭', 11: 'B' };
-  var INTERVALS = ['', '단2도', '장2도', '단3도', '장3도', '완전4도', '증4도'];
-  var STAGE_MSG = {
-    read: '파일을 읽지 못했습니다. 다른 파일을 선택해 주세요.',
-    decode: '이 파일은 재생할 수 없습니다. MP3 · WAV · M4A 파일을 선택해 주세요.',
-    engine: '재생 엔진을 시작하지 못했습니다. 앱을 완전히 닫았다가 다시 열어 주세요.'
+  var LETTER_INS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  function solfege(b) {
+    var s = '♯', f = '♭';
+    return {
+      names: [[b[0]], [b[0] + s, b[1] + f], [b[1]], [b[1] + s, b[2] + f], [b[2]], [b[3]],
+        [b[3] + s, b[4] + f], [b[4]], [b[4] + s, b[5] + f], [b[5]], [b[5] + s, b[6] + f], [b[6]]],
+      ins: [b[0], b[1] + f, b[1], b[2] + f, b[2], b[3], b[3] + s, b[4], b[5] + f, b[5], b[6] + f, b[6]]
+    };
+  }
+  function plural(one, many) { return function (n) { return n === 1 ? one : many; }; }
+  function ruPlural(n) {
+    var a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return 'полутон';
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'полутона';
+    return 'полутонов';
+  }
+
+  var LANGS = {
+    ko: {
+      name: '한국어', notes: null,
+      major: '메이저', minor: '마이너',
+      iv: ['', '단2도', '장2도', '단3도', '장3도', '완전4도', '증4도'],
+      st: function () { return '반음'; },
+      title: 'MR 키 체인저', sub: '조성으로 바로 바꿔 재생',
+      desc: 'MR을 원하는 조성으로 바로 바꿔 재생 · 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기',
+      dropLead: 'MR 파일을 불러오세요', pick: '파일 선택', loading: '불러오는 중…', change: '다른 파일',
+      cur: '현재 조성', curIns: function (i) { return '현재 조성 · ' + i + ' 악기 기준'; },
+      semis: function (s) { return s + '반음'; },
+      orig: function (k) { return '원곡 ' + k; }, concert: function (k) { return '실음 ' + k; },
+      heroEmpty: '파일을 불러오면 원곡 조성을 분석해 원곡 키로 시작합니다.',
+      heroRel: function (k) { return '원곡 <b>' + k + '</b>와 같은 음을 쓰는 나란한조입니다 · 반음 이동 없음'; },
+      heroSame: '원곡과 같은 조성입니다. 원본 그대로 재생합니다.',
+      heroSameRoot: '원곡과 루트가 같습니다 · 반음 이동 없음',
+      heroShift: function (k, iv, up, n, r) {
+        return '원곡 <b>' + k + '</b> 대비 <b>' + iv + ' ' + (up ? '위' : '아래') + '</b> (' + n + '반음) · 피치 ×' + r;
+      },
+      play: '재생', pause: '일시정지', slower: '속도 느리게', faster: '속도 빠르게',
+      speedReset: '속도, 눌러서 1.00배속으로', seekPos: '재생 위치',
+      noLoop: '구간 반복 없음',
+      loop: function (a, b) { return '구간 반복 ' + a + ' → ' + b; },
+      loopWait: function (a) { return 'A ' + a + ' · B 대기'; },
+      setA: '반복 시작점 A 설정', setB: '반복 끝점 B 설정', clearAria: '구간 반복 해제', clear: '해제',
+      insTitle: '내 악기 키', insGroup: '악기 키',
+      insHint: '예) 오카리나 C·G·F관 · 클라리넷·트럼펫·테너 색소폰 B♭ · 알토 색소폰 E♭ · 호른 F · 알토 플루트 G. 고른 악기 기준(악보에 적힌 음)으로 조성을 보여 줍니다.',
+      keysTitle: '조성 선택', modeGroup: '조성 모드', reset: '원곡 키로 되돌리기',
+      origTitle: '원곡 키', anEmpty: '파일을 불러오면 자동으로 분석합니다',
+      anFail: '조성을 분석하지 못했습니다. 원곡 키를 직접 골라 주세요.',
+      anMethod: 'Krumhansl-Schmuckler 조성 프로파일로 추정합니다',
+      anAuto: function (k, p) { return '자동 분석 <b>' + k + '</b> · 일치도 ' + p + '%'; },
+      anManual: '직접 지정한 원곡 키로 계산 중입니다',
+      fKey: '조성', fMode: '모드', origRootAria: '원곡 조성', origModeAria: '원곡 모드',
+      origHint: '조성 이름은 모두 내 악기 기준입니다. 분석이 틀렸다면 위 후보를 누르거나 원곡 키를 직접 골라 주세요. 조성 차이는 원곡 키를 기준으로 계산됩니다.',
+      foot1: '원곡 키에서는 원본 그대로 재생됩니다 · 재생 속도를 바꾸지 않고 음정만 바뀝니다',
+      foot2: '음악 파일은 기기 안에서만 처리됩니다', privacy: '개인정보처리방침',
+      tileOrig: '원곡', tileRel: '나란한조',
+      errRead: '파일을 읽지 못했습니다. 다른 파일을 선택해 주세요.',
+      errDecode: '이 파일은 재생할 수 없습니다. MP3 · WAV · M4A 파일을 선택해 주세요.',
+      errEngine: '재생 엔진을 시작하지 못했습니다. 앱을 완전히 닫았다가 다시 열어 주세요.',
+      errProc: '재생 엔진에 문제가 생겼습니다. 파일을 다시 선택하면 호환 모드로 재생합니다.',
+      errEmpty: '파일이 비어 있습니다 (0바이트). 클라우드에만 있는 파일이라면 기기에 내려받은 뒤 다시 선택해 주세요.',
+      errGeneric: '오류가 발생했습니다.',
+      ldEngine: '오디오 엔진을 준비하는 중…', ldRead: '파일을 읽는 중…',
+      ldDecode: '오디오를 해독하는 중…', ldAnalyze: '조성을 분석하는 중…',
+      stereo: '스테레오', mono: '모노',
+      tOrig: function (k) { return '원곡 조성: ' + k; },
+      tA: function (t) { return 'A 지점 ' + t; },
+      tNeedA: '먼저 A 지점을 설정해 주세요', tBafterA: 'B는 A보다 뒤에 설정해야 합니다',
+      tIns: function (i) { return i + ' 악기 기준으로 표시합니다'; },
+      noName: '파일명 없음', compat: '호환모드', lang: '언어'
+    },
+
+    en: {
+      name: 'English', notes: null,
+      major: 'major', minor: 'minor',
+      iv: ['', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone'],
+      st: plural('semitone', 'semitones'),
+      title: 'MR Key Changer', sub: 'Play any backing track in any key',
+      desc: 'Play a backing track (MR) in any key with one tap · supports C, G, F ocarinas and B♭, E♭ instruments',
+      dropLead: 'Open a backing track (MR) file', pick: 'Choose file', loading: 'Loading…', change: 'Change file',
+      cur: 'Current key', curIns: function (i) { return 'Current key · ' + i + ' instrument'; },
+      orig: function (k) { return 'Original ' + k; }, concert: function (k) { return 'Concert ' + k; },
+      heroEmpty: 'Open a file and its original key will be detected. Playback starts in that key.',
+      heroRel: function (k) { return 'Relative key of the original <b>' + k + '</b> (same notes) · no pitch shift'; },
+      heroSame: 'Same key as the original. Playing it unchanged.',
+      heroSameRoot: 'Same root as the original · no pitch shift',
+      heroShift: function (k, iv, up, n, r, st) {
+        return '<b>' + iv + ' ' + (up ? 'up' : 'down') + '</b> from the original <b>' + k + '</b> (' + n + ' ' + st + ') · pitch ×' + r;
+      },
+      play: 'Play', pause: 'Pause', slower: 'Slower', faster: 'Faster',
+      speedReset: 'Speed, tap to reset to 1.00×', seekPos: 'Playback position',
+      noLoop: 'No A–B loop',
+      loop: function (a, b) { return 'Loop ' + a + ' → ' + b; },
+      loopWait: function (a) { return 'A ' + a + ' · waiting for B'; },
+      setA: 'Set loop start A', setB: 'Set loop end B', clearAria: 'Clear A–B loop', clear: 'Clear',
+      insTitle: 'My instrument key', insGroup: 'Instrument key',
+      insHint: 'e.g. Ocarina in C, G or F · Clarinet, trumpet, tenor sax in B♭ · Alto sax in E♭ · Horn in F · Alto flute in G. Keys are shown as written for the instrument you choose.',
+      keysTitle: 'Choose key', modeGroup: 'Key mode', reset: 'Back to original key',
+      origTitle: 'Original key', anEmpty: 'Open a file to detect the key automatically',
+      anFail: 'Could not detect the key. Please choose the original key yourself.',
+      anMethod: 'Estimated with Krumhansl–Schmuckler key profiles',
+      anAuto: function (k, p) { return 'Detected <b>' + k + '</b> · match ' + p + '%'; },
+      anManual: 'Using the original key you chose',
+      fKey: 'Key', fMode: 'Mode', origRootAria: 'Original key', origModeAria: 'Original mode',
+      origHint: 'All key names follow your instrument. If the detection is wrong, tap a candidate above or choose the original key yourself. Shifts are counted from the original key.',
+      foot1: 'At the original key the file plays unchanged · Pitch changes without changing speed',
+      foot2: 'Music files are processed only on your device', privacy: 'Privacy policy',
+      tileOrig: 'Original', tileRel: 'Relative',
+      errRead: 'Couldn’t read the file. Please choose another file.',
+      errDecode: 'This file can’t be played. Please choose an MP3, WAV or M4A file.',
+      errEngine: 'Couldn’t start the audio engine. Please close the app completely and open it again.',
+      errProc: 'The audio engine ran into a problem. Choose the file again to play it in compatibility mode.',
+      errEmpty: 'The file is empty (0 bytes). If it is stored only in the cloud, download it to your device and choose it again.',
+      errGeneric: 'Something went wrong.',
+      ldEngine: 'Preparing audio engine…', ldRead: 'Reading file…',
+      ldDecode: 'Decoding audio…', ldAnalyze: 'Detecting key…',
+      stereo: 'Stereo', mono: 'Mono',
+      tOrig: function (k) { return 'Original key: ' + k; },
+      tA: function (t) { return 'Point A ' + t; },
+      tNeedA: 'Set point A first', tBafterA: 'B must come after A',
+      tIns: function (i) { return 'Showing keys for ' + i + ' instrument'; },
+      noName: 'no file name', compat: 'compat mode', lang: 'Language'
+    },
+
+    zh: {
+      name: '中文', notes: null,
+      major: '大调', minor: '小调',
+      iv: ['', '小二度', '大二度', '小三度', '大三度', '纯四度', '增四度'],
+      st: function () { return '半音'; },
+      title: 'MR Key Changer', sub: '伴奏一键变调播放',
+      desc: '伴奏（MR）一键变调播放 · 支持 C、G、F 调陶笛及 B♭、E♭ 乐器记谱',
+      dropLead: '请打开伴奏（MR）文件', pick: '选择文件', loading: '加载中…', change: '更换文件',
+      cur: '当前调', curIns: function (i) { return '当前调 · ' + i + ' 调乐器'; },
+      semis: function (s) { return s + ' 半音'; },
+      orig: function (k) { return '原调 ' + k; }, concert: function (k) { return '实际音高 ' + k; },
+      heroEmpty: '打开文件后会自动分析原调，并从原调开始播放。',
+      heroRel: function (k) { return '原调 <b>' + k + '</b> 的关系调（音阶相同）· 不移调'; },
+      heroSame: '与原调相同，按原样播放。',
+      heroSameRoot: '与原调主音相同 · 不移调',
+      heroShift: function (k, iv, up, n, r) {
+        return '比原调 <b>' + k + '</b> ' + (up ? '高' : '低') + ' <b>' + iv + '</b>（' + n + ' 半音）· 音高 ×' + r;
+      },
+      play: '播放', pause: '暂停', slower: '减速', faster: '加速',
+      speedReset: '速度，点击恢复 1.00×', seekPos: '播放位置',
+      noLoop: '未设置 A–B 循环',
+      loop: function (a, b) { return '循环 ' + a + ' → ' + b; },
+      loopWait: function (a) { return 'A ' + a + ' · 等待 B'; },
+      setA: '设置循环起点 A', setB: '设置循环终点 B', clearAria: '取消 A–B 循环', clear: '取消',
+      insTitle: '我的乐器调', insGroup: '乐器调',
+      insHint: '例：C、G、F 调陶笛 · 单簧管、小号、次中音萨克斯 B♭ · 中音萨克斯 E♭ · 圆号 F · 中音长笛 G。调名按所选乐器的记谱音显示。',
+      keysTitle: '选择调', modeGroup: '调式', reset: '恢复原调',
+      origTitle: '原调', anEmpty: '打开文件后自动分析',
+      anFail: '未能分析出调性，请手动选择原调。',
+      anMethod: '采用 Krumhansl–Schmuckler 调性轮廓估算',
+      anAuto: function (k, p) { return '自动分析 <b>' + k + '</b> · 匹配度 ' + p + '%'; },
+      anManual: '正在按手动指定的原调计算',
+      fKey: '调', fMode: '调式', origRootAria: '原调', origModeAria: '原调调式',
+      origHint: '所有调名均按你的乐器显示。若分析有误，请点击上方候选或手动选择原调。移调幅度以原调为基准计算。',
+      foot1: '原调时按原样播放 · 只改变音高，不改变速度',
+      foot2: '音乐文件仅在本机处理', privacy: '隐私政策',
+      tileOrig: '原调', tileRel: '关系调',
+      errRead: '无法读取文件，请选择其他文件。',
+      errDecode: '无法播放此文件，请选择 MP3、WAV 或 M4A 文件。',
+      errEngine: '无法启动音频引擎，请完全关闭应用后重新打开。',
+      errProc: '音频引擎出现问题。重新选择文件即可以兼容模式播放。',
+      errEmpty: '文件为空（0 字节）。如果文件只在云端，请先下载到本机再选择。',
+      errGeneric: '发生错误。',
+      ldEngine: '正在准备音频引擎…', ldRead: '正在读取文件…',
+      ldDecode: '正在解码音频…', ldAnalyze: '正在分析调性…',
+      stereo: '立体声', mono: '单声道',
+      tOrig: function (k) { return '原调：' + k; },
+      tA: function (t) { return 'A 点 ' + t; },
+      tNeedA: '请先设置 A 点', tBafterA: 'B 点必须在 A 点之后',
+      tIns: function (i) { return '已按 ' + i + ' 调乐器显示'; },
+      noName: '无文件名', compat: '兼容模式', lang: '语言'
+    },
+
+    es: {
+      name: 'Español', notes: solfege(['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si']),
+      major: 'mayor', minor: 'menor',
+      iv: ['', '2.ª menor', '2.ª mayor', '3.ª menor', '3.ª mayor', '4.ª justa', '4.ª aumentada'],
+      st: plural('semitono', 'semitonos'),
+      title: 'MR Key Changer', sub: 'Cambia el tono de tu pista con un toque',
+      desc: 'Cambia la tonalidad de tu pista (MR) con un toque · ocarinas en Do, Sol, Fa e instrumentos en Si♭, Mi♭',
+      dropLead: 'Abre un archivo de pista (MR)', pick: 'Elegir archivo', loading: 'Cargando…', change: 'Otro archivo',
+      cur: 'Tonalidad actual', curIns: function (i) { return 'Tonalidad actual · instrumento en ' + i; },
+      orig: function (k) { return 'Original ' + k; }, concert: function (k) { return 'Sonido real ' + k; },
+      heroEmpty: 'Al abrir un archivo se detecta su tonalidad original y la reproducción empieza en ella.',
+      heroRel: function (k) { return 'Relativa de la original <b>' + k + '</b> (mismas notas) · sin transposición'; },
+      heroSame: 'Misma tonalidad que la original. Se reproduce sin cambios.',
+      heroSameRoot: 'Misma tónica que la original · sin transposición',
+      heroShift: function (k, iv, up, n, r, st) {
+        return '<b>' + iv + ' ' + (up ? 'arriba' : 'abajo') + '</b> respecto a la original <b>' + k + '</b> (' + n + ' ' + st + ') · altura ×' + r;
+      },
+      play: 'Reproducir', pause: 'Pausa', slower: 'Más lento', faster: 'Más rápido',
+      speedReset: 'Velocidad, toca para volver a 1.00×', seekPos: 'Posición',
+      noLoop: 'Sin repetición A–B',
+      loop: function (a, b) { return 'Repetir ' + a + ' → ' + b; },
+      loopWait: function (a) { return 'A ' + a + ' · esperando B'; },
+      setA: 'Fijar inicio A', setB: 'Fijar final B', clearAria: 'Quitar repetición A–B', clear: 'Quitar',
+      insTitle: 'Tono de mi instrumento', insGroup: 'Tono del instrumento',
+      insHint: 'Ej.: ocarina en Do, Sol o Fa · clarinete, trompeta y saxo tenor en Si♭ · saxo alto en Mi♭ · trompa en Fa · flauta alto en Sol. Las tonalidades se muestran como se escriben para el instrumento elegido.',
+      keysTitle: 'Elegir tonalidad', modeGroup: 'Modo', reset: 'Volver a la tonalidad original',
+      origTitle: 'Tonalidad original', anEmpty: 'Abre un archivo para detectarla automáticamente',
+      anFail: 'No se pudo detectar la tonalidad. Elige la original manualmente.',
+      anMethod: 'Estimada con perfiles tonales de Krumhansl–Schmuckler',
+      anAuto: function (k, p) { return 'Detectada <b>' + k + '</b> · coincidencia ' + p + '%'; },
+      anManual: 'Calculando con la tonalidad original que elegiste',
+      fKey: 'Tonalidad', fMode: 'Modo', origRootAria: 'Tonalidad original', origModeAria: 'Modo original',
+      origHint: 'Todos los nombres de tonalidad siguen tu instrumento. Si la detección falla, toca un candidato o elige la tonalidad original. La transposición se calcula desde la tonalidad original.',
+      foot1: 'En la tonalidad original se reproduce sin cambios · La altura cambia sin cambiar la velocidad',
+      foot2: 'Los archivos de música se procesan solo en tu dispositivo', privacy: 'Política de privacidad',
+      tileOrig: 'Original', tileRel: 'Relativa',
+      errRead: 'No se pudo leer el archivo. Elige otro.',
+      errDecode: 'Este archivo no se puede reproducir. Elige un archivo MP3, WAV o M4A.',
+      errEngine: 'No se pudo iniciar el motor de audio. Cierra la app por completo y vuelve a abrirla.',
+      errProc: 'El motor de audio tuvo un problema. Vuelve a elegir el archivo para reproducirlo en modo compatible.',
+      errEmpty: 'El archivo está vacío (0 bytes). Si solo está en la nube, descárgalo al dispositivo y vuelve a elegirlo.',
+      errGeneric: 'Se produjo un error.',
+      ldEngine: 'Preparando el motor de audio…', ldRead: 'Leyendo archivo…',
+      ldDecode: 'Decodificando audio…', ldAnalyze: 'Detectando tonalidad…',
+      stereo: 'Estéreo', mono: 'Mono',
+      tOrig: function (k) { return 'Tonalidad original: ' + k; },
+      tA: function (t) { return 'Punto A ' + t; },
+      tNeedA: 'Primero fija el punto A', tBafterA: 'B debe estar después de A',
+      tIns: function (i) { return 'Mostrando para instrumento en ' + i; },
+      noName: 'sin nombre', compat: 'modo compatible', lang: 'Idioma'
+    },
+
+    pt: {
+      name: 'Português', notes: solfege(['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si']),
+      major: 'maior', minor: 'menor',
+      iv: ['', '2ª menor', '2ª maior', '3ª menor', '3ª maior', '4ª justa', '4ª aumentada'],
+      st: plural('semitom', 'semitons'),
+      title: 'MR Key Changer', sub: 'Mude o tom do seu playback com um toque',
+      desc: 'Mude o tom do seu playback (MR) com um toque · ocarinas em Dó, Sol, Fá e instrumentos em Si♭, Mi♭',
+      dropLead: 'Abra um arquivo de playback (MR)', pick: 'Escolher arquivo', loading: 'Carregando…', change: 'Outro arquivo',
+      cur: 'Tom atual', curIns: function (i) { return 'Tom atual · instrumento em ' + i; },
+      orig: function (k) { return 'Original ' + k; }, concert: function (k) { return 'Som real ' + k; },
+      heroEmpty: 'Ao abrir um arquivo, o tom original é detectado e a reprodução começa nele.',
+      heroRel: function (k) { return 'Relativo do original <b>' + k + '</b> (mesmas notas) · sem transposição'; },
+      heroSame: 'Mesmo tom do original. Tocando sem alterações.',
+      heroSameRoot: 'Mesma tônica do original · sem transposição',
+      heroShift: function (k, iv, up, n, r, st) {
+        return '<b>' + iv + ' ' + (up ? 'acima' : 'abaixo') + '</b> do original <b>' + k + '</b> (' + n + ' ' + st + ') · altura ×' + r;
+      },
+      play: 'Tocar', pause: 'Pausar', slower: 'Mais lento', faster: 'Mais rápido',
+      speedReset: 'Velocidade, toque para voltar a 1.00×', seekPos: 'Posição',
+      noLoop: 'Sem repetição A–B',
+      loop: function (a, b) { return 'Repetir ' + a + ' → ' + b; },
+      loopWait: function (a) { return 'A ' + a + ' · aguardando B'; },
+      setA: 'Definir início A', setB: 'Definir fim B', clearAria: 'Remover repetição A–B', clear: 'Remover',
+      insTitle: 'Tom do meu instrumento', insGroup: 'Tom do instrumento',
+      insHint: 'Ex.: ocarina em Dó, Sol ou Fá · clarinete, trompete e sax tenor em Si♭ · sax alto em Mi♭ · trompa em Fá · flauta contralto em Sol. Os tons aparecem como escritos para o instrumento escolhido.',
+      keysTitle: 'Escolher tom', modeGroup: 'Modo', reset: 'Voltar ao tom original',
+      origTitle: 'Tom original', anEmpty: 'Abra um arquivo para detectar automaticamente',
+      anFail: 'Não foi possível detectar o tom. Escolha o tom original manualmente.',
+      anMethod: 'Estimado com perfis tonais de Krumhansl–Schmuckler',
+      anAuto: function (k, p) { return 'Detectado <b>' + k + '</b> · correspondência ' + p + '%'; },
+      anManual: 'Calculando com o tom original que você escolheu',
+      fKey: 'Tom', fMode: 'Modo', origRootAria: 'Tom original', origModeAria: 'Modo original',
+      origHint: 'Todos os nomes de tom seguem o seu instrumento. Se a detecção errar, toque em um candidato acima ou escolha o tom original. A transposição é calculada a partir do tom original.',
+      foot1: 'No tom original o arquivo toca sem alterações · A altura muda sem mudar a velocidade',
+      foot2: 'Os arquivos de música são processados apenas no seu aparelho', privacy: 'Política de privacidade',
+      tileOrig: 'Original', tileRel: 'Relativo',
+      errRead: 'Não foi possível ler o arquivo. Escolha outro.',
+      errDecode: 'Este arquivo não pode ser reproduzido. Escolha um arquivo MP3, WAV ou M4A.',
+      errEngine: 'Não foi possível iniciar o motor de áudio. Feche o app completamente e abra de novo.',
+      errProc: 'O motor de áudio teve um problema. Escolha o arquivo de novo para tocar no modo compatível.',
+      errEmpty: 'O arquivo está vazio (0 bytes). Se ele estiver só na nuvem, baixe para o aparelho e escolha de novo.',
+      errGeneric: 'Ocorreu um erro.',
+      ldEngine: 'Preparando o motor de áudio…', ldRead: 'Lendo arquivo…',
+      ldDecode: 'Decodificando áudio…', ldAnalyze: 'Detectando o tom…',
+      stereo: 'Estéreo', mono: 'Mono',
+      tOrig: function (k) { return 'Tom original: ' + k; },
+      tA: function (t) { return 'Ponto A ' + t; },
+      tNeedA: 'Defina o ponto A primeiro', tBafterA: 'B deve vir depois de A',
+      tIns: function (i) { return 'Mostrando para instrumento em ' + i; },
+      noName: 'sem nome', compat: 'modo compatível', lang: 'Idioma'
+    },
+
+    id: {
+      name: 'Bahasa Indonesia', notes: null,
+      major: 'mayor', minor: 'minor',
+      iv: ['', 'sekon kecil', 'sekon besar', 'terts kecil', 'terts besar', 'kuart murni', 'kuart lebih'],
+      st: function () { return 'semitone'; },
+      title: 'MR Key Changer', sub: 'Ubah nada dasar minus one dengan sekali ketuk',
+      desc: 'Ubah nada dasar minus one (MR) dengan sekali ketuk · okarina C, G, F dan alat musik B♭, E♭',
+      dropLead: 'Buka file minus one (MR)', pick: 'Pilih file', loading: 'Memuat…', change: 'Ganti file',
+      cur: 'Nada dasar saat ini', curIns: function (i) { return 'Nada dasar saat ini · alat musik ' + i; },
+      orig: function (k) { return 'Asli ' + k; }, concert: function (k) { return 'Nada konser ' + k; },
+      heroEmpty: 'Setelah file dibuka, nada dasar aslinya dianalisis dan pemutaran dimulai dari nada itu.',
+      heroRel: function (k) { return 'Relatif dari nada asli <b>' + k + '</b> (not yang sama) · tanpa transposisi'; },
+      heroSame: 'Sama dengan nada asli. Diputar tanpa perubahan.',
+      heroSameRoot: 'Tonika sama dengan nada asli · tanpa transposisi',
+      heroShift: function (k, iv, up, n, r, st) {
+        return '<b>' + iv + ' ' + (up ? 'naik' : 'turun') + '</b> dari nada asli <b>' + k + '</b> (' + n + ' ' + st + ') · pitch ×' + r;
+      },
+      play: 'Putar', pause: 'Jeda', slower: 'Lebih lambat', faster: 'Lebih cepat',
+      speedReset: 'Kecepatan, ketuk untuk kembali ke 1.00×', seekPos: 'Posisi putar',
+      noLoop: 'Tanpa ulang A–B',
+      loop: function (a, b) { return 'Ulang ' + a + ' → ' + b; },
+      loopWait: function (a) { return 'A ' + a + ' · menunggu B'; },
+      setA: 'Atur titik awal A', setB: 'Atur titik akhir B', clearAria: 'Hapus ulang A–B', clear: 'Hapus',
+      insTitle: 'Nada alat musikku', insGroup: 'Nada alat musik',
+      insHint: 'Contoh: okarina C, G, F · klarinet, trompet, saksofon tenor B♭ · saksofon alto E♭ · horn F · flute alto G. Nada dasar ditampilkan sesuai tulisan untuk alat musik yang dipilih.',
+      keysTitle: 'Pilih nada dasar', modeGroup: 'Mode', reset: 'Kembali ke nada asli',
+      origTitle: 'Nada asli', anEmpty: 'Buka file untuk analisis otomatis',
+      anFail: 'Nada dasar tidak terdeteksi. Silakan pilih nada asli sendiri.',
+      anMethod: 'Diperkirakan dengan profil nada Krumhansl–Schmuckler',
+      anAuto: function (k, p) { return 'Terdeteksi <b>' + k + '</b> · kecocokan ' + p + '%'; },
+      anManual: 'Dihitung dengan nada asli yang Anda pilih',
+      fKey: 'Nada dasar', fMode: 'Mode', origRootAria: 'Nada asli', origModeAria: 'Mode asli',
+      origHint: 'Semua nama nada mengikuti alat musik Anda. Jika analisis keliru, ketuk kandidat di atas atau pilih nada asli sendiri. Selisih nada dihitung dari nada asli.',
+      foot1: 'Pada nada asli file diputar tanpa perubahan · Nada berubah tanpa mengubah kecepatan',
+      foot2: 'File musik hanya diproses di perangkat Anda', privacy: 'Kebijakan privasi',
+      tileOrig: 'Asli', tileRel: 'Relatif',
+      errRead: 'File tidak dapat dibaca. Silakan pilih file lain.',
+      errDecode: 'File ini tidak dapat diputar. Silakan pilih file MP3, WAV, atau M4A.',
+      errEngine: 'Mesin audio gagal dijalankan. Tutup aplikasi sepenuhnya lalu buka lagi.',
+      errProc: 'Mesin audio mengalami masalah. Pilih file lagi untuk memutarnya dalam mode kompatibel.',
+      errEmpty: 'File kosong (0 byte). Jika file hanya ada di cloud, unduh ke perangkat lalu pilih lagi.',
+      errGeneric: 'Terjadi kesalahan.',
+      ldEngine: 'Menyiapkan mesin audio…', ldRead: 'Membaca file…',
+      ldDecode: 'Mendekode audio…', ldAnalyze: 'Menganalisis nada dasar…',
+      stereo: 'Stereo', mono: 'Mono',
+      tOrig: function (k) { return 'Nada asli: ' + k; },
+      tA: function (t) { return 'Titik A ' + t; },
+      tNeedA: 'Atur titik A terlebih dahulu', tBafterA: 'B harus setelah A',
+      tIns: function (i) { return 'Ditampilkan untuk alat musik ' + i; },
+      noName: 'tanpa nama', compat: 'mode kompatibel', lang: 'Bahasa'
+    },
+
+    fr: {
+      name: 'Français', notes: solfege(['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si']),
+      major: 'majeur', minor: 'mineur',
+      iv: ['', 'seconde mineure', 'seconde majeure', 'tierce mineure', 'tierce majeure', 'quarte juste', 'quarte augmentée'],
+      st: plural('demi-ton', 'demi-tons'),
+      title: 'MR Key Changer', sub: 'Changez la tonalité de votre play-back en un geste',
+      desc: 'Changez la tonalité de votre play-back (MR) en un geste · ocarinas en Do, Sol, Fa et instruments en Si♭, Mi♭',
+      dropLead: 'Ouvrez un fichier play-back (MR)', pick: 'Choisir un fichier', loading: 'Chargement…', change: 'Autre fichier',
+      cur: 'Tonalité actuelle', curIns: function (i) { return 'Tonalité actuelle · instrument en ' + i; },
+      orig: function (k) { return 'Origine ' + k; }, concert: function (k) { return 'Son réel ' + k; },
+      heroEmpty: 'À l’ouverture d’un fichier, sa tonalité d’origine est détectée et la lecture commence dans cette tonalité.',
+      heroRel: function (k) { return 'Relatif de la tonalité d’origine <b>' + k + '</b> (mêmes notes) · aucune transposition'; },
+      heroSame: 'Même tonalité que l’original. Lecture sans modification.',
+      heroSameRoot: 'Même tonique que l’original · aucune transposition',
+      heroShift: function (k, iv, up, n, r, st) {
+        return '<b>' + iv + ' ' + (up ? 'au-dessus' : 'en dessous') + '</b> de l’original <b>' + k + '</b> (' + n + ' ' + st + ') · hauteur ×' + r;
+      },
+      play: 'Lire', pause: 'Pause', slower: 'Plus lent', faster: 'Plus rapide',
+      speedReset: 'Vitesse, toucher pour revenir à 1.00×', seekPos: 'Position de lecture',
+      noLoop: 'Pas de boucle A–B',
+      loop: function (a, b) { return 'Boucle ' + a + ' → ' + b; },
+      loopWait: function (a) { return 'A ' + a + ' · en attente de B'; },
+      setA: 'Définir le début A', setB: 'Définir la fin B', clearAria: 'Supprimer la boucle A–B', clear: 'Effacer',
+      insTitle: 'Tonalité de mon instrument', insGroup: 'Tonalité de l’instrument',
+      insHint: 'Ex. : ocarina en Do, Sol ou Fa · clarinette, trompette, sax ténor en Si♭ · sax alto en Mi♭ · cor en Fa · flûte alto en Sol. Les tonalités s’affichent telles qu’écrites pour l’instrument choisi.',
+      keysTitle: 'Choisir la tonalité', modeGroup: 'Mode', reset: 'Revenir à la tonalité d’origine',
+      origTitle: 'Tonalité d’origine', anEmpty: 'Ouvrez un fichier pour une détection automatique',
+      anFail: 'Tonalité non détectée. Choisissez vous-même la tonalité d’origine.',
+      anMethod: 'Estimée avec les profils tonals de Krumhansl–Schmuckler',
+      anAuto: function (k, p) { return 'Détectée <b>' + k + '</b> · concordance ' + p + ' %'; },
+      anManual: 'Calcul avec la tonalité d’origine que vous avez choisie',
+      fKey: 'Tonalité', fMode: 'Mode', origRootAria: 'Tonalité d’origine', origModeAria: 'Mode d’origine',
+      origHint: 'Tous les noms de tonalité suivent votre instrument. Si la détection se trompe, touchez un candidat ci-dessus ou choisissez la tonalité d’origine. La transposition est calculée à partir de la tonalité d’origine.',
+      foot1: 'Dans la tonalité d’origine, le fichier est lu sans modification · La hauteur change sans changer la vitesse',
+      foot2: 'Les fichiers audio sont traités uniquement sur votre appareil', privacy: 'Politique de confidentialité',
+      tileOrig: 'Origine', tileRel: 'Relatif',
+      errRead: 'Impossible de lire le fichier. Choisissez-en un autre.',
+      errDecode: 'Ce fichier ne peut pas être lu. Choisissez un fichier MP3, WAV ou M4A.',
+      errEngine: 'Le moteur audio n’a pas pu démarrer. Fermez complètement l’app puis rouvrez-la.',
+      errProc: 'Le moteur audio a rencontré un problème. Choisissez à nouveau le fichier pour le lire en mode compatible.',
+      errEmpty: 'Le fichier est vide (0 octet). S’il n’existe que dans le cloud, téléchargez-le sur l’appareil puis choisissez-le à nouveau.',
+      errGeneric: 'Une erreur est survenue.',
+      ldEngine: 'Préparation du moteur audio…', ldRead: 'Lecture du fichier…',
+      ldDecode: 'Décodage de l’audio…', ldAnalyze: 'Détection de la tonalité…',
+      stereo: 'Stéréo', mono: 'Mono',
+      tOrig: function (k) { return 'Tonalité d’origine : ' + k; },
+      tA: function (t) { return 'Point A ' + t; },
+      tNeedA: 'Définissez d’abord le point A', tBafterA: 'B doit être après A',
+      tIns: function (i) { return 'Affichage pour instrument en ' + i; },
+      noName: 'sans nom', compat: 'mode compatible', lang: 'Langue'
+    },
+
+    ru: {
+      name: 'Русский', notes: solfege(['До', 'Ре', 'Ми', 'Фа', 'Соль', 'Ля', 'Си']),
+      major: 'мажор', minor: 'минор',
+      iv: ['', 'малую секунду', 'большую секунду', 'малую терцию', 'большую терцию', 'чистую кварту', 'увеличенную кварту'],
+      st: ruPlural,
+      title: 'MR Key Changer', sub: 'Меняйте тональность минусовки одним касанием',
+      desc: 'Меняйте тональность минусовки (MR) одним касанием · окарины в До, Соль, Фа и инструменты в Си♭, Ми♭',
+      dropLead: 'Откройте файл минусовки (MR)', pick: 'Выбрать файл', loading: 'Загрузка…', change: 'Другой файл',
+      cur: 'Текущая тональность', curIns: function (i) { return 'Текущая тональность · строй ' + i; },
+      orig: function (k) { return 'Оригинал ' + k; }, concert: function (k) { return 'Реальное звучание ' + k; },
+      heroEmpty: 'После открытия файла определяется исходная тональность, и воспроизведение начинается в ней.',
+      heroRel: function (k) { return 'Параллельная к исходной <b>' + k + '</b> (те же ноты) · без транспонирования'; },
+      heroSame: 'Та же тональность, что и в оригинале. Воспроизводится без изменений.',
+      heroSameRoot: 'Та же тоника, что и в оригинале · без транспонирования',
+      heroShift: function (k, iv, up, n, r, st) {
+        return 'На <b>' + iv + ' ' + (up ? 'выше' : 'ниже') + '</b> исходной тональности <b>' + k + '</b> (' + n + ' ' + st + ') · высота ×' + r;
+      },
+      play: 'Воспроизвести', pause: 'Пауза', slower: 'Медленнее', faster: 'Быстрее',
+      speedReset: 'Скорость, нажмите для 1.00×', seekPos: 'Позиция',
+      noLoop: 'Без повтора A–B',
+      loop: function (a, b) { return 'Повтор ' + a + ' → ' + b; },
+      loopWait: function (a) { return 'A ' + a + ' · ждём B'; },
+      setA: 'Задать начало A', setB: 'Задать конец B', clearAria: 'Сбросить повтор A–B', clear: 'Сброс',
+      insTitle: 'Строй моего инструмента', insGroup: 'Строй инструмента',
+      insHint: 'Напр.: окарина в До, Соль или Фа · кларнет, труба, тенор-саксофон в Си♭ · альт-саксофон в Ми♭ · валторна в Фа · альтовая флейта в Соль. Тональности показаны в записи для выбранного инструмента.',
+      keysTitle: 'Выбор тональности', modeGroup: 'Лад', reset: 'Вернуть исходную тональность',
+      origTitle: 'Исходная тональность', anEmpty: 'Откройте файл для автоматического определения',
+      anFail: 'Не удалось определить тональность. Выберите исходную тональность вручную.',
+      anMethod: 'Оценка по тональным профилям Крумхансла–Шмуклера',
+      anAuto: function (k, p) { return 'Определено <b>' + k + '</b> · совпадение ' + p + '%'; },
+      anManual: 'Расчёт по выбранной вами исходной тональности',
+      fKey: 'Тональность', fMode: 'Лад', origRootAria: 'Исходная тональность', origModeAria: 'Исходный лад',
+      origHint: 'Все названия тональностей даны в строе вашего инструмента. Если определение неверно, нажмите на вариант выше или выберите исходную тональность вручную. Сдвиг считается от исходной тональности.',
+      foot1: 'В исходной тональности файл звучит без изменений · Высота меняется без изменения темпа',
+      foot2: 'Музыкальные файлы обрабатываются только на вашем устройстве', privacy: 'Политика конфиденциальности',
+      tileOrig: 'Исходная', tileRel: 'Паралл.',
+      errRead: 'Не удалось прочитать файл. Выберите другой.',
+      errDecode: 'Этот файл нельзя воспроизвести. Выберите файл MP3, WAV или M4A.',
+      errEngine: 'Не удалось запустить аудиодвижок. Полностью закройте приложение и откройте снова.',
+      errProc: 'В аудиодвижке произошла ошибка. Выберите файл снова — он будет воспроизведён в режиме совместимости.',
+      errEmpty: 'Файл пуст (0 байт). Если он хранится только в облаке, скачайте его на устройство и выберите снова.',
+      errGeneric: 'Произошла ошибка.',
+      ldEngine: 'Подготовка аудиодвижка…', ldRead: 'Чтение файла…',
+      ldDecode: 'Декодирование аудио…', ldAnalyze: 'Определение тональности…',
+      stereo: 'Стерео', mono: 'Моно',
+      tOrig: function (k) { return 'Исходная тональность: ' + k; },
+      tA: function (t) { return 'Точка A ' + t; },
+      tNeedA: 'Сначала задайте точку A', tBafterA: 'Точка B должна быть после A',
+      tIns: function (i) { return 'Показ в строе ' + i; },
+      noName: 'без имени', compat: 'режим совместимости', lang: 'Язык'
+    }
   };
+  var LANG_ORDER = ['ko', 'en', 'zh', 'es', 'pt', 'id', 'fr', 'ru'];
+
+  function pickLang() {
+    try {
+      var saved = localStorage.getItem('mrkc.lang');
+      if (saved && LANGS[saved]) return saved;
+    } catch (e) {}
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < list.length; i++) {
+      var c = String(list[i] || '').toLowerCase().split('-')[0];
+      if (c === 'in') c = 'id';
+      if (LANGS[c]) return c;
+    }
+    return 'en';
+  }
+
+  var LANG = 'ko';
+  var T = LANGS.ko;
+  var NAMES = LETTER_NAMES;
+  var MODE_LABEL = { major: '', minor: '' };
+  var INS_LABEL = {};
+  var INTERVALS = [];
+  var STAGE_MSG = {};
+
+  function setLangData(code) {
+    LANG = LANGS[code] ? code : 'en';
+    T = LANGS[LANG];
+    NAMES = T.notes ? T.notes.names : LETTER_NAMES;
+    var ins = T.notes ? T.notes.ins : LETTER_INS;
+    for (var k = 0; k < 12; k++) INS_LABEL[k] = ins[k];
+    MODE_LABEL.major = T.major;
+    MODE_LABEL.minor = T.minor;
+    INTERVALS = T.iv;
+    STAGE_MSG.read = T.errRead;
+    STAGE_MSG.decode = T.errDecode;
+    STAGE_MSG.engine = T.errEngine;
+  }
+  function semisText(d) {
+    var s = d === 0 ? '0' : (d > 0 ? '+' + d : '-' + Math.abs(d));
+    if (T.semis) return T.semis(s);
+    return s + ' ' + T.st(Math.abs(d));
+  }
+  setLangData(pickLang());
 
   var KS_MAJOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
   var KS_MINOR = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
@@ -1362,7 +1850,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 
   /* 단계(read / decode / engine)를 붙인 오류. 화면에는 message, 진단줄에는 detail. */
   function stageError(stage, detail, customMsg) {
-    var e = new Error(customMsg || STAGE_MSG[stage] || '오류가 발생했습니다.');
+    var e = new Error(customMsg || STAGE_MSG[stage] || T.errGeneric);
     e.stage = stage;
     if (detail) e.detail = detail;
     return e;
@@ -1619,7 +2107,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     enginePromise = null;
     paintPlay();
     if (state.hasAudio && (wasPlaying || state.pos > 0)) {
-      showFileError('재생 엔진에 문제가 생겼습니다. 파일을 다시 선택하면 호환 모드로 재생합니다.',
+      showFileError(T.errProc,
         diagLine({ name: state.fileName, bytes: state.bytes }, stageError('engine', 'Worklet processorerror')));
     }
   }
@@ -1677,12 +2165,12 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
   /* 진단줄: (파일명 · 크기 · 길이 · 단계 · 오류명: 메시지 · 엔진) */
   function diagLine(info, err, extra) {
     var bits = [];
-    bits.push((info && info.name) ? info.name : '파일명 없음');
+    bits.push((info && info.name) ? info.name : T.noName);
     bits.push(fmtBytes(info ? info.bytes : 0));
     if (info && info.duration) bits.push(info.duration);
     bits.push((err && err.stage) ? err.stage : 'error');
     bits.push((err && err.detail) ? err.detail : describeError(err));
-    if (engineKind) bits.push(engineKind === 'scriptprocessor' ? '호환모드' : 'Worklet');
+    if (engineKind) bits.push(engineKind === 'scriptprocessor' ? T.compat : 'Worklet');
     if (extra) bits.push(extra);
     return '(' + bits.join(' · ') + ')';
   }
@@ -1848,13 +2336,13 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     elFileErr.hidden = true;
     elFileDiag.hidden = true;
     setFileState('loading');
-    setLoadText('오디오 엔진을 준비하는 중…');
+    setLoadText(T.ldEngine);
 
     ensureEngine().then(function () {
       if (seq !== loadSeq) throw CANCEL;
-      setLoadText('파일을 읽는 중…');
+      setLoadText(T.ldRead);
       return readFileBuffer(file, function (p) {
-        if (seq === loadSeq) setLoadText('파일을 읽는 중… ' + Math.round(p * 100) + '%');
+        if (seq === loadSeq) setLoadText(T.ldRead + ' ' + Math.round(p * 100) + '%');
       }).then(null, function (e) {
         throw asStage(e, 'read');
       });
@@ -1866,11 +2354,11 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
       if (ab.byteLength === 0) {
         throw stageError('read',
           '0바이트 · 클라우드에만 있는 파일이면 기기에 내려받은 뒤 다시 시도해 주세요',
-          '파일이 비어 있습니다 (0바이트). 클라우드에만 있는 파일이라면 기기에 내려받은 뒤 다시 선택해 주세요.');
+          T.errEmpty);
       }
       info.bytes = ab.byteLength;
       state.bytes = ab.byteLength;
-      setLoadText('오디오를 해독하는 중…');
+      setLoadText(T.ldDecode);
       return decodeStage(ab);
     }).then(function (buf) {
       if (seq !== loadSeq) throw CANCEL;
@@ -1884,8 +2372,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 
   function afterDecode(buf, info, seq) {
     state.duration = buf.duration;
-    state.detail = fmtTime(buf.duration) + ' · ' + fmtRate(buf.sampleRate) + ' · '
-      + (buf.numberOfChannels > 1 ? '스테레오' : '모노');
+    state.sr = buf.sampleRate;
+    state.ch = buf.numberOfChannels;
+    state.detail = fileDetailText();
     info.duration = fmtTime(buf.duration);
     state.pos = 0;
     state.loopA = null;
@@ -1901,7 +2390,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     paintTime();
     paintLoop();
 
-    setLoadText('조성을 분석하는 중… 0%');
+    setLoadText(T.ldAnalyze + ' 0%');
     return analyzeBuffer(buf).then(function (res) {
       if (seq !== loadSeq) throw CANCEL;
       if (res) {
@@ -1927,7 +2416,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
       pushLoop();
       pushParams();
       if (state.auto) {
-        toast('원곡 조성: ' + wLabel(state.auto.root) + ' ' + MODE_LABEL[state.auto.mode]);
+        toast(T.tOrig(wLabel(state.auto.root) + ' ' + MODE_LABEL[state.auto.mode]));
       }
     });
   }
@@ -2119,7 +2608,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
         }
         if (idx < frames.length) {
           var pct = Math.round((idx / frames.length) * 100);
-          setLoadText('조성을 분석하는 중… ' + pct + '%');
+          setLoadText(T.ldAnalyze + ' ' + pct + '%');
           setTimeout(step, 0);
         } else {
           var sum = 0;
@@ -2139,7 +2628,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     elPlayIcon.innerHTML = state.playing
       ? '<path d="M8 5h3.2v14H8zm4.8 0H16v14h-3.2z"/>'
       : '<path d="M8 5.2v13.6l11-6.8z"/>';
-    elPlay.setAttribute('aria-label', state.playing ? '일시정지' : '재생');
+    elPlay.setAttribute('aria-label', state.playing ? T.pause : T.play);
   }
 
   function paintTime() {
@@ -2159,41 +2648,39 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     elLoopB.classList.toggle('is-on', b != null);
     elLoopClear.disabled = (a == null && b == null);
     if (a != null && b != null) {
-      elLoopInfo.textContent = '구간 반복 ' + fmtTime(a) + ' → ' + fmtTime(b);
+      elLoopInfo.textContent = T.loop(fmtTime(a), fmtTime(b));
     } else if (a != null) {
-      elLoopInfo.textContent = 'A ' + fmtTime(a) + ' · B 대기';
+      elLoopInfo.textContent = T.loopWait(fmtTime(a));
     } else {
-      elLoopInfo.textContent = '구간 반복 없음';
+      elLoopInfo.textContent = T.noLoop;
     }
   }
 
   function paintHero() {
     elHeroRoot.innerHTML = keyLabelHtml(wRoot(state.targetRoot));
     var transp = state.instr !== 0;
-    $('heroLabel').textContent = transp ? '현재 조성 · ' + INS_LABEL[state.instr] + ' 악기 기준' : '현재 조성';
+    $('heroLabel').textContent = transp ? T.curIns(INS_LABEL[state.instr]) : T.cur;
     var cp = $('concertPill');
     cp.hidden = !transp;
-    cp.textContent = '실음 ' + keyLabel(state.targetRoot) + ' ' + MODE_LABEL[state.targetMode];
+    cp.textContent = T.concert(keyLabel(state.targetRoot) + ' ' + MODE_LABEL[state.targetMode]);
     elHeroMode.textContent = MODE_LABEL[state.targetMode];
 
     var d = shiftSemis();
-    elDiffPill.textContent = d === 0 ? '0반음' : (d > 0 ? '+' + d : '-' + Math.abs(d)) + '반음';
-    elOrigPill.textContent = '원곡 ' + wLabel(state.origRoot) + ' ' + MODE_LABEL[state.origMode];
+    elDiffPill.textContent = semisText(d);
+    var origK = wLabel(state.origRoot) + ' ' + MODE_LABEL[state.origMode];
+    elOrigPill.textContent = T.orig(origK);
 
     var sub;
     if (!state.hasAudio) {
-      sub = '파일을 불러오면 원곡 조성을 분석해 원곡 키로 시작합니다.';
+      sub = T.heroEmpty;
     } else if (isRelativeTarget()) {
-      sub = '원곡 <b>' + wLabel(state.origRoot) + ' ' + MODE_LABEL[state.origMode] + '</b>와 같은 음을 쓰는 나란한조입니다 · 반음 이동 없음';
+      sub = T.heroRel(origK);
     } else if (d === 0) {
-      sub = (state.targetMode === state.origMode)
-        ? '원곡과 같은 조성입니다. 원본 그대로 재생합니다.'
-        : '원곡과 루트가 같습니다 · 반음 이동 없음';
+      sub = (state.targetMode === state.origMode) ? T.heroSame : T.heroSameRoot;
     } else {
-      var dir = d > 0 ? '위' : '아래';
-      sub = '원곡 <b>' + wLabel(state.origRoot) + ' ' + MODE_LABEL[state.origMode] + '</b> 대비 <b>'
-        + INTERVALS[Math.abs(d)] + ' ' + dir + '</b> (' + (d > 0 ? '+' : '-') + Math.abs(d) + '반음) · 피치 ×'
-        + pitchRatio().toFixed(3);
+      var n = Math.abs(d);
+      sub = T.heroShift(origK, INTERVALS[n], d > 0, (d > 0 ? '+' : '-') + n,
+        pitchRatio().toFixed(3), T.st(n));
     }
     elHeroSub.innerHTML = sub;
 
@@ -2215,9 +2702,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
       var shiftEl = b.querySelector('.tile__shift');
       if (!shiftEl) continue;
       if (root === state.origRoot && state.targetMode === state.origMode) {
-        shiftEl.textContent = '원곡';
+        shiftEl.textContent = T.tileOrig;
       } else if (isRel) {
-        shiftEl.textContent = '나란한조';
+        shiftEl.textContent = T.tileRel;
       } else {
         shiftEl.textContent = shift === 0 ? '0' : (shift > 0 ? '+' + shift : '-' + Math.abs(shift));
       }
@@ -2233,17 +2720,17 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
   function paintAnalysis() {
     var a = state.auto;
     if (!a) {
-      elAnMain.textContent = state.hasAudio ? '조성을 분석하지 못했습니다. 원곡 키를 직접 골라 주세요.' : '파일을 불러오면 자동으로 분석합니다';
+      elAnMain.textContent = state.hasAudio ? T.anFail : T.anEmpty;
       elAnBar.style.width = '0%';
-      elAnSub.textContent = state.hasAudio ? '' : 'Krumhansl-Schmuckler 조성 프로파일로 추정합니다';
+      elAnSub.textContent = state.hasAudio ? '' : T.anMethod;
       elCands.innerHTML = '';
       return;
     }
     var pct = Math.round(clamp(a.r, 0, 1) * 100);
-    elAnMain.innerHTML = '자동 분석 <b>' + wLabel(a.root) + ' ' + MODE_LABEL[a.mode] + '</b> · 일치도 ' + pct + '%';
+    elAnMain.innerHTML = T.anAuto(wLabel(a.root) + ' ' + MODE_LABEL[a.mode], pct);
     elAnBar.style.width = Math.max(4, pct) + '%';
     elAnSub.textContent = (a.root !== state.origRoot || a.mode !== state.origMode)
-      ? '직접 지정한 원곡 키로 계산 중입니다' : '';
+      ? T.anManual : '';
 
     elCands.innerHTML = '';
     var list = a.cands || [];
@@ -2280,12 +2767,13 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
       b.type = 'button';
       b.className = 'tile';
       b.setAttribute('data-w', String(r));
-      b.innerHTML = '<span class="tile__badge">원곡</span>'
-        + '<span class="tile__root">' + keyLabelHtml(r) + '</span>'
+      b.innerHTML = '<span class="tile__badge"></span>'
+        + '<span class="tile__root"></span>'
         + '<span class="tile__shift">0</span>';
       frag.appendChild(b);
     }
     elTiles.appendChild(frag);
+    labelTiles();
     mapTiles();
     elTiles.addEventListener('click', function (ev) {
       var t = ev.target.closest ? ev.target.closest('.tile') : null;
@@ -2298,6 +2786,16 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
       paintTiles();
       pushParams();
     });
+  }
+
+  /* 타일 글자 (언어가 바뀌면 다시) */
+  function labelTiles() {
+    var bs = elTiles.children;
+    for (var i = 0; i < bs.length; i++) {
+      var wr = parseInt(bs[i].getAttribute('data-w'), 10);
+      bs[i].querySelector('.tile__badge').textContent = T.tileOrig;
+      bs[i].querySelector('.tile__root').innerHTML = keyLabelHtml(wr);
+    }
   }
 
   /* 타일은 악기 기준 C→B 순서, data-root 는 실음 */
@@ -2438,21 +2936,21 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     if (state.loopB != null && state.loopB <= state.loopA) state.loopB = null;
     paintLoop();
     pushLoop();
-    toast('A 지점 ' + fmtTime(state.loopA));
+    toast(T.tA(fmtTime(state.loopA)));
   });
   elLoopB.addEventListener('click', function () {
     if (state.loopA == null) {
-      toast('먼저 A 지점을 설정해 주세요');
+      toast(T.tNeedA);
       return;
     }
     if (state.pos <= state.loopA + 0.2) {
-      toast('B는 A보다 뒤에 설정해야 합니다');
+      toast(T.tBafterA);
       return;
     }
     state.loopB = state.pos;
     paintLoop();
     pushLoop();
-    toast('구간 반복 ' + fmtTime(state.loopA) + ' → ' + fmtTime(state.loopB));
+    toast(T.loop(fmtTime(state.loopA), fmtTime(state.loopB)));
   });
   elLoopClear.addEventListener('click', function () {
     state.loopA = null;
@@ -2482,20 +2980,21 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     });
   }
 
-  (function () {
+  function buildInsButtons() {
     var seg = $('insSeg'), html = '';
     for (var k = 0; k < 12; k++) {
       html += '<button class="seg__btn" type="button" data-ins="' + k + '">' + INS_LABEL[k] + '</button>';
     }
     seg.innerHTML = html;
     paintIns();
-  })();
+  }
+  buildInsButtons();
 
   $('insSeg').addEventListener('click', function (ev) {
     var t = ev.target.closest ? ev.target.closest('[data-ins]') : null;
     if (!t) return;
     setInstr(parseInt(t.getAttribute('data-ins'), 10));
-    toast(INS_LABEL[state.instr] + ' 악기 기준으로 표시합니다');
+    toast(T.tIns(INS_LABEL[state.instr]));
   });
 
   elOrigRoot.addEventListener('change', onOrigChange);
@@ -2524,8 +3023,72 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
   });
 
   /* =========================================================
+     언어 적용
+     ========================================================= */
+  function fileDetailText() {
+    return fmtTime(state.duration) + ' · ' + fmtRate(state.sr) + ' · '
+      + (state.ch > 1 ? T.stereo : T.mono);
+  }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+  function applyStatic() {
+    var root = document.documentElement;
+    root.lang = LANG;
+    root.classList.toggle('solf', !!T.notes);
+    document.title = T.title;
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', T.desc);
+    var i, els;
+    els = document.querySelectorAll('[data-i18n]');
+    for (i = 0; i < els.length; i++) {
+      var v = T[els[i].getAttribute('data-i18n')];
+      if (typeof v === 'string') els[i].textContent = v;
+    }
+    els = document.querySelectorAll('[data-i18n-aria]');
+    for (i = 0; i < els.length; i++) {
+      var a = T[els[i].getAttribute('data-i18n-aria')];
+      if (typeof a === 'string') els[i].setAttribute('aria-label', a);
+    }
+    els = document.querySelectorAll('[data-i18n-cap]');
+    for (i = 0; i < els.length; i++) {
+      els[i].textContent = cap(T[els[i].getAttribute('data-i18n-cap')]);
+    }
+    var sel = $('langSel');
+    sel.setAttribute('aria-label', T.lang);
+    sel.value = LANG;
+  }
+
+  function buildLangSelect() {
+    var sel = $('langSel'), html = '';
+    for (var i = 0; i < LANG_ORDER.length; i++) {
+      var c = LANG_ORDER[i];
+      html += '<option value="' + c + '">' + LANGS[c].name + '</option>';
+    }
+    sel.innerHTML = html;
+    sel.addEventListener('change', function () {
+      setLang(sel.value);
+    });
+  }
+
+  function setLang(code) {
+    setLangData(code);
+    store('mrkc.lang', LANG);
+    applyStatic();
+    labelTiles();
+    buildOrigSelects();
+    buildInsButtons();
+    if (state.hasAudio) {
+      state.detail = fileDetailText();
+      $('fileDetail').textContent = state.detail;
+    }
+    renderAll();
+  }
+
+  /* =========================================================
      시작
      ========================================================= */
+  buildLangSelect();
+  applyStatic();
   restore();
   buildTiles();
   buildOrigSelects();
