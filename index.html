@@ -448,6 +448,38 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
   .ghost{padding:6px 10px}
   .tile__root{font-size:13.5px}
 }
+
+/* ---------- 강조 색 (현재 조성 보라 박스 · 선택은 연보라) ---------- */
+.hero{
+  background:linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 78%, #000) 100%);
+  border-color:transparent;color:var(--accent-ink);
+  box-shadow:0 14px 30px -16px var(--accent);
+}
+.hero .hero__label{color:var(--accent-ink);opacity:.8}
+.hero .keyline__root{color:var(--accent-ink)}
+.hero .keyline__root i{color:var(--accent-ink);opacity:.65}
+.hero .keyline__mode{color:var(--accent-ink);opacity:.9}
+.hero .pill{background:rgba(255,255,255,.22);color:var(--accent-ink)}
+.hero .pill--ghost{background:transparent;border:1px solid rgba(255,255,255,.5);color:var(--accent-ink)}
+.hero .hero__sub{color:var(--accent-ink);opacity:.9}
+.hero .hero__sub b{color:var(--accent-ink);opacity:1}
+@media (prefers-color-scheme: dark){
+  .hero .pill{background:rgba(0,0,0,.14)}
+  .hero .pill--ghost{border-color:rgba(0,0,0,.35)}
+}
+
+.seg__btn.is-on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+
+.tile.is-on{
+  background:var(--accent-soft);border:2px solid var(--accent);color:var(--accent);
+  box-shadow:0 8px 18px -12px var(--accent);
+}
+.tile.is-on .tile__root i{color:var(--accent);opacity:.7}
+.tile.is-on .tile__shift{color:var(--accent);opacity:.9}
+.tile.is-on .tile__badge{background:var(--ok);color:#fff}
+
+.cand.is-on{border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent)}
+.field select:focus{outline:none;border-color:var(--accent);background-color:var(--accent-soft)}
 </style>
 </head>
 <body>
