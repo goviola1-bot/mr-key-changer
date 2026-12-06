@@ -485,6 +485,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tile.is-on .tile__badge{background:var(--ok);color:#fff}
 .cand.is-on{border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent)}
 .field select:focus{outline:none;border-color:var(--accent);background-color:var(--accent-soft)}
+
+/* 휴대폰: 현재 조성 → 재생 → 조성 선택 → 원곡 키 → 내 악기 키 */
+@media (max-width:899px){ .card.ins{order:1} }
 </style>
 </head>
 <body>
@@ -562,9 +565,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
           </div>
         </div>
       </section>
-    </div>
 
-    <div class="col cols-right">
       <section class="card ins">
         <div class="cardhead">
           <h2>내 악기 키</h2>
@@ -573,7 +574,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
         </div>
         <p class="ins__hint" id="insHint">예) 오카리나 C·G·F관 · 클라리넷·트럼펫·테너 색소폰 B♭ · 알토 색소폰 E♭ · 호른 F · 알토 플루트 G. 고른 악기 기준(악보에 적힌 음)으로 조성을 보여 줍니다.</p>
       </section>
+    </div>
 
+    <div class="col cols-right">
       <section class="card keys">
         <div class="cardhead">
           <h2>조성 선택</h2>
