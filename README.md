@@ -1,6 +1,8 @@
 # TovKey 토브키
 
-한 번 누르면 MR 조바꿈
+**Your Music. Your Key.** · 나의 음악, 나에게 맞는 조성.
+
+Free Music Key Changer
 
 MR을 원하는 조성으로 바로 바꿔 재생하는 웹앱입니다.
 
@@ -17,3 +19,6 @@ MR을 원하는 조성으로 바로 바꿔 재생하는 웹앱입니다.
 ---
 
 **TovKey** — play any backing track (MR) in any key with one tap. Transposing-instrument display (C, G, F ocarinas, B♭, E♭ instruments), automatic key detection, tempo control and A–B loop. Audio is processed only on your device. Available in 8 languages.
+
+
+MP3 저장에는 LAME MP3 인코더(lamejs, LGPL)를 별도 파일(vendor/lame.min.js)로 사용합니다. https://lame.sourceforge.io/

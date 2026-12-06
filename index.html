@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>TovKey 토브키</title>
-<meta name="theme-color" content="#2f6df6" />
+<meta name="theme-color" content="#2563eb" />
 <meta name="description" content="TovKey 토브키 — MR을 원하는 조성으로 바로 바꿔 재생 · 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="icons/icon-192.png" />
@@ -499,7 +499,7 @@ html.solf .tile__root i{display:block;margin-top:1px}
 @media (max-width:899px){ .card.ins{order:1} }
 
 /* ===== TovKey 색상 테마 (기본 파랑→보라) ===== */
-:root{--accent:#2f6df6;--accent-2:#6a46f0;--accent-soft:#e8efff;--accent-ink:#ffffff}
+:root{--accent:#2563eb;--accent-2:#6a46f0;--accent-soft:#e8efff;--accent-ink:#ffffff}
 html[data-color=purple]{--accent:#5b47e0;--accent-2:#9b4be6;--accent-soft:#eeebfd}
 html[data-color=pink]{--accent:#d93d86;--accent-2:#9b4be6;--accent-soft:#fdebf3}
 html[data-color=green]{--accent:#0c9a74;--accent-2:#2f6df6;--accent-soft:#e2f5ee}
@@ -574,6 +574,39 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
   .guide{gap:6px}
   .guide li{flex:1 1 0;flex-direction:column;justify-content:flex-start;text-align:center;gap:5px;padding:9px 6px;font-size:13px;line-height:1.3}
 }
+
+/* ===== 최종 다듬기: 줄바꿈 · 좁은 화면 · 가독성 ===== */
+body{overflow-wrap:break-word;word-break:normal}
+html[lang=ko] body{word-break:keep-all}
+:root{--ink-2:#55516a;--ink-3:#716d84}
+@media (prefers-color-scheme: dark){:root{--ink-2:#c4bfd4;--ink-3:#a39eb5}}
+html[data-color=pink]{--accent:#c42f74}
+html[data-color=green]{--accent:#087a5c}
+html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
+.hd__tag{
+  align-self:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.01em;
+  color:var(--accent);background:var(--accent-soft);white-space:nowrap
+}
+.hd__sub{flex-basis:100%;order:3;margin-top:-4px}
+.hd__tools{order:2;flex-wrap:wrap;min-width:0;max-width:100%}
+.lang{min-width:0;max-width:100%}
+.player__time,.player__time b{white-space:nowrap}
+.player__top{flex-wrap:wrap;row-gap:8px}
+.seg__btn{white-space:nowrap}
+.hero .hero__label{width:fit-content;max-width:100%}
+.tile__shift{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tile__root{max-width:100%}
+.ins .seg__btn{padding:8px 0}
+@media (max-width:520px){
+  .hd__tools{width:100%;margin-left:0;justify-content:space-between;gap:8px}
+  .hd__tools .lang{flex:1 1 120px;max-width:200px}
+  .tdot{width:28px;height:28px}
+}
+@media (max-width:360px){
+  .seg__btn{padding:6px 9px}
+  .tile__root{font-size:15px}
+  .tile__shift{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -581,6 +614,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
   <header class="hd">
     <svg class="hd__logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b8cff"/><stop offset="1" stop-color="#5a3df0"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"><path d="M118 214 A146 146 0 0 1 362 128"/><path d="M396 316 A146 146 0 0 1 150 384"/></g><path d="M392 92 L388 168 L322 136 Z" fill="#fff"/><path d="M120 420 L124 344 L190 376 Z" fill="#fff"/><path d="M168 190 H318 V232 H268 V352 H218 V232 H168 Z" fill="#fff"/><g fill="#fff" transform="translate(-8 -4)"><ellipse cx="322" cy="330" rx="27" ry="21" transform="rotate(-20 322 330)"/><rect x="337" y="232" width="14" height="96" rx="5"/><path d="M344 232 C372 240 392 254 384 288 C378 268 364 262 344 262 Z"/></g></svg>
     <h1 data-i18n="title">TovKey 토브키</h1>
+    <span class="hd__tag">Free Music Key Changer</span>
     <p class="hd__sub" data-i18n="sub">조성으로 바로 바꿔 재생</p>
     <div class="hd__tools">
       <div class="themes" id="themes" role="group" aria-label="Color"></div>
@@ -589,9 +623,9 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
   </header>
 
   <ol class="guide" id="guide">
-    <li><b>1</b><span data-i18n="g1">MR 파일 열기</span></li>
-    <li><b>2</b><span data-i18n="g2">내 악기 키와 조성 고르기</span></li>
-    <li><b>3</b><span data-i18n="g3">재생하거나 저장하기</span></li>
+    <li><b>1</b><span data-i18n="g1">음원 불러오기</span></li>
+    <li><b>2</b><span data-i18n="g2">악기·조성 선택</span></li>
+    <li><b>3</b><span data-i18n="g3">재생·저장</span></li>
   </ol>
 
   <main class="main">
@@ -1368,7 +1402,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
       major: '메이저', minor: '마이너',
       iv: ['', '단2도', '장2도', '단3도', '장3도', '완전4도', '증4도'],
       st: function () { return '반음'; },
-      title: 'TovKey 토브키', sub: '한 번 누르면 MR 조바꿈',
+      title: 'TovKey 토브키', sub: '나의 음악, 나에게 맞는 조성.',
       desc: 'MR을 원하는 조성으로 바로 바꿔 재생 · 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기',
       dropLead: 'MR 파일을 불러오세요', pick: '파일 선택', loading: '불러오는 중…', change: '다른 파일',
       cur: '현재 조성', curIns: function (i) { return '현재 조성 · ' + i + ' 악기 기준'; },
@@ -1421,7 +1455,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
       major: 'major', minor: 'minor',
       iv: ['', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone'],
       st: plural('semitone', 'semitones'),
-      title: 'TovKey', sub: 'Change the key of any backing track in one tap',
+      title: 'TovKey', sub: 'Your Music. Your Key.',
       desc: 'Play a backing track (MR) in any key with one tap · supports C, G, F ocarinas and B♭, E♭ instruments',
       dropLead: 'Open a backing track (MR) file', pick: 'Choose file', loading: 'Loading…', change: 'Change file',
       cur: 'Current key', curIns: function (i) { return 'Current key · ' + i + ' instrument'; },
@@ -1473,7 +1507,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
       major: '大调', minor: '小调',
       iv: ['', '小二度', '大二度', '小三度', '大三度', '纯四度', '增四度'],
       st: function () { return '半音'; },
-      title: 'TovKey', sub: '伴奏一键变调播放',
+      title: 'TovKey', sub: '我的音乐，我的调。',
       desc: '伴奏（MR）一键变调播放 · 支持 C、G、F 调陶笛及 B♭、E♭ 乐器记谱',
       dropLead: '请打开伴奏（MR）文件', pick: '选择文件', loading: '加载中…', change: '更换文件',
       cur: '当前调', curIns: function (i) { return '当前调 · ' + i + ' 调乐器'; },
@@ -1526,7 +1560,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
       major: 'mayor', minor: 'menor',
       iv: ['', '2.ª menor', '2.ª mayor', '3.ª menor', '3.ª mayor', '4.ª justa', '4.ª aumentada'],
       st: plural('semitono', 'semitonos'),
-      title: 'TovKey', sub: 'Cambia el tono de tu pista con un toque',
+      title: 'TovKey', sub: 'Tu música. Tu tono.',
       desc: 'Cambia la tonalidad de tu pista (MR) con un toque · ocarinas en Do, Sol, Fa e instrumentos en Si♭, Mi♭',
       dropLead: 'Abre un archivo de pista (MR)', pick: 'Elegir archivo', loading: 'Cargando…', change: 'Otro archivo',
       cur: 'Tonalidad actual', curIns: function (i) { return 'Tonalidad actual · instrumento en ' + i; },
@@ -1578,7 +1612,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
       major: 'maior', minor: 'menor',
       iv: ['', '2ª menor', '2ª maior', '3ª menor', '3ª maior', '4ª justa', '4ª aumentada'],
       st: plural('semitom', 'semitons'),
-      title: 'TovKey', sub: 'Mude o tom do seu playback com um toque',
+      title: 'TovKey', sub: 'Sua música. Seu tom.',
       desc: 'Mude o tom do seu playback (MR) com um toque · ocarinas em Dó, Sol, Fá e instrumentos em Si♭, Mi♭',
       dropLead: 'Abra um arquivo de playback (MR)', pick: 'Escolher arquivo', loading: 'Carregando…', change: 'Outro arquivo',
       cur: 'Tom atual', curIns: function (i) { return 'Tom atual · instrumento em ' + i; },
@@ -1630,7 +1664,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
       major: 'mayor', minor: 'minor',
       iv: ['', 'sekon kecil', 'sekon besar', 'terts kecil', 'terts besar', 'kuart murni', 'kuart lebih'],
       st: function () { return 'semitone'; },
-      title: 'TovKey', sub: 'Ubah nada dasar minus one dengan sekali ketuk',
+      title: 'TovKey', sub: 'Musikmu. Nadamu.',
       desc: 'Ubah nada dasar minus one (MR) dengan sekali ketuk · okarina C, G, F dan alat musik B♭, E♭',
       dropLead: 'Buka file minus one (MR)', pick: 'Pilih file', loading: 'Memuat…', change: 'Ganti file',
       cur: 'Nada dasar saat ini', curIns: function (i) { return 'Nada dasar saat ini · alat musik ' + i; },
@@ -1682,7 +1716,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
       major: 'majeur', minor: 'mineur',
       iv: ['', 'seconde mineure', 'seconde majeure', 'tierce mineure', 'tierce majeure', 'quarte juste', 'quarte augmentée'],
       st: plural('demi-ton', 'demi-tons'),
-      title: 'TovKey', sub: 'Changez la tonalité de votre play-back en un geste',
+      title: 'TovKey', sub: 'Ta musique. Ta tonalité.',
       desc: 'Changez la tonalité de votre play-back (MR) en un geste · ocarinas en Do, Sol, Fa et instruments en Si♭, Mi♭',
       dropLead: 'Ouvrez un fichier play-back (MR)', pick: 'Choisir un fichier', loading: 'Chargement…', change: 'Autre fichier',
       cur: 'Tonalité actuelle', curIns: function (i) { return 'Tonalité actuelle · instrument en ' + i; },
@@ -1734,7 +1768,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
       major: 'мажор', minor: 'минор',
       iv: ['', 'малую секунду', 'большую секунду', 'малую терцию', 'большую терцию', 'чистую кварту', 'увеличенную кварту'],
       st: ruPlural,
-      title: 'TovKey', sub: 'Меняйте тональность минусовки одним касанием',
+      title: 'TovKey', sub: 'Твоя музыка. Твоя тональность.',
       desc: 'Меняйте тональность минусовки (MR) одним касанием · окарины в До, Соль, Фа и инструменты в Си♭, Ми♭',
       dropLead: 'Откройте файл минусовки (MR)', pick: 'Выбрать файл', loading: 'Загрузка…', change: 'Другой файл',
       cur: 'Текущая тональность', curIns: function (i) { return 'Текущая тональность · строй ' + i; },
@@ -1784,28 +1818,28 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
   var LANG_ORDER = ['ko', 'en', 'zh', 'es', 'pt', 'id', 'fr', 'ru'];
 
   var EXTRA = {
-    ko: { g1: 'MR 파일 열기', g2: '내 악기 키와 조성 고르기', g3: '재생하거나 저장하기', save: '조옮김 MR 저장', saveHint: '지금 고른 키와 속도로 MP3 파일을 내려받습니다',
+    ko: { g1: '음원 불러오기', g2: '악기·조성 선택', g3: '재생·저장', save: '조옮김 MR 저장', saveHint: '지금 고른 키와 속도로 MP3 파일을 내려받습니다',
       saving: function (p) { return '저장 파일 만드는 중… ' + p + '%'; }, saved: 'MR 파일을 저장했습니다',
       saveFail: '저장하지 못했습니다. 앱 주소(브라우저)에서 다시 시도해 주세요.', theme: '색상 테마' },
-    en: { g1: 'Open a backing track', g2: 'Pick your instrument and key', g3: 'Play or save', save: 'Save transposed track', saveHint: 'Downloads an MP3 file in the key and speed you chose',
+    en: { g1: 'Open a track', g2: 'Choose instrument & key', g3: 'Play or save', save: 'Save transposed track', saveHint: 'Downloads an MP3 file in the key and speed you chose',
       saving: function (p) { return 'Preparing file… ' + p + '%'; }, saved: 'Track saved',
       saveFail: 'Could not save. Please try again from the app address in your browser.', theme: 'Color theme' },
-    zh: { g1: '打开伴奏文件', g2: '选择乐器调和目标调', g3: '播放或保存', save: '保存变调伴奏', saveHint: '按当前调性和速度下载 MP3 文件',
+    zh: { g1: '打开音频', g2: '选择乐器和调', g3: '播放或保存', save: '保存变调伴奏', saveHint: '按当前调性和速度下载 MP3 文件',
       saving: function (p) { return '正在生成文件… ' + p + '%'; }, saved: '伴奏已保存',
       saveFail: '保存失败，请在浏览器中打开应用地址后重试。', theme: '颜色主题' },
-    es: { g1: 'Abre una pista', g2: 'Elige tu instrumento y tono', g3: 'Reproduce o guarda', save: 'Guardar pista transportada', saveHint: 'Descarga un archivo MP3 en el tono y la velocidad elegidos',
+    es: { g1: 'Abre un audio', g2: 'Elige instrumento y tono', g3: 'Reproduce o guarda', save: 'Guardar pista transportada', saveHint: 'Descarga un archivo MP3 en el tono y la velocidad elegidos',
       saving: function (p) { return 'Preparando archivo… ' + p + '%'; }, saved: 'Pista guardada',
       saveFail: 'No se pudo guardar. Inténtalo de nuevo desde la dirección de la app en el navegador.', theme: 'Tema de color' },
-    pt: { g1: 'Abra um playback', g2: 'Escolha seu instrumento e tom', g3: 'Toque ou salve', save: 'Salvar playback transposto', saveHint: 'Baixa um arquivo MP3 no tom e na velocidade escolhidos',
+    pt: { g1: 'Abra um áudio', g2: 'Escolha instrumento e tom', g3: 'Toque ou salve', save: 'Salvar playback transposto', saveHint: 'Baixa um arquivo MP3 no tom e na velocidade escolhidos',
       saving: function (p) { return 'Preparando arquivo… ' + p + '%'; }, saved: 'Playback salvo',
       saveFail: 'Não foi possível salvar. Tente novamente pelo endereço do app no navegador.', theme: 'Tema de cor' },
-    id: { g1: 'Buka file minus one', g2: 'Pilih kunci alat musik dan nada', g3: 'Putar atau simpan', save: 'Simpan minus one hasil transpose', saveHint: 'Mengunduh file MP3 dengan nada dan kecepatan yang dipilih',
+    id: { g1: 'Buka audio', g2: 'Pilih alat musik & nada', g3: 'Putar atau simpan', save: 'Simpan minus one hasil transpose', saveHint: 'Mengunduh file MP3 dengan nada dan kecepatan yang dipilih',
       saving: function (p) { return 'Menyiapkan file… ' + p + '%'; }, saved: 'File tersimpan',
       saveFail: 'Gagal menyimpan. Coba lagi dari alamat aplikasi di browser.', theme: 'Tema warna' },
-    fr: { g1: 'Ouvrez un play-back', g2: 'Choisissez votre instrument et la tonalité', g3: 'Écoutez ou enregistrez', save: 'Enregistrer le play-back transposé', saveHint: 'Télécharge un fichier MP3 dans la tonalité et la vitesse choisies',
+    fr: { g1: 'Ouvrez un audio', g2: 'Choisissez instrument et tonalité', g3: 'Écoutez ou enregistrez', save: 'Enregistrer le play-back transposé', saveHint: 'Télécharge un fichier MP3 dans la tonalité et la vitesse choisies',
       saving: function (p) { return 'Préparation du fichier… ' + p + ' %'; }, saved: 'Play-back enregistré',
       saveFail: 'Impossible d’enregistrer. Réessayez depuis l’adresse de l’app dans le navigateur.', theme: 'Thème de couleur' },
-    ru: { g1: 'Откройте минусовку', g2: 'Выберите строй инструмента и тональность', g3: 'Слушайте или сохраните', save: 'Сохранить минусовку', saveHint: 'Скачивает MP3-файл в выбранной тональности и темпе',
+    ru: { g1: 'Откройте трек', g2: 'Выберите строй и тональность', g3: 'Слушайте или сохраните', save: 'Сохранить минусовку', saveHint: 'Скачивает MP3-файл в выбранной тональности и темпе',
       saving: function (p) { return 'Готовим файл… ' + p + '%'; }, saved: 'Минусовка сохранена',
       saveFail: 'Не удалось сохранить. Попробуйте снова по адресу приложения в браузере.', theme: 'Цветовая тема' }
   };
@@ -2995,13 +3029,18 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
     }
   }
 
+  /* 엔진은 샘플 단위로 위치를 센다 → 초를 샘플로 바꿔 보낸다 */
+  function toSamples(sec) {
+    var sr = (ctx && ctx.sampleRate) || state.sr || 44100;
+    return Math.round(sec * sr);
+  }
   function pushLoop() {
     if (!node) return;
     try {
       node.port.postMessage({
         type: 'loop',
-        a: state.loopA == null ? -1 : state.loopA,
-        b: state.loopB == null ? -1 : state.loopB
+        a: state.loopA == null ? -1 : toSamples(state.loopA),
+        b: state.loopB == null ? -1 : toSamples(state.loopB)
       });
     } catch (e) {}
   }
@@ -3049,7 +3088,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
     seeking = false;
     if (!node) return;
     state.pos = parseFloat(elSeek.value) || 0;
-    try { node.port.postMessage({ type: 'seek', pos: state.pos }); } catch (e) {}
+    try { node.port.postMessage({ type: 'seek', pos: toSamples(state.pos) }); } catch (e) {}
     paintTime();
   }
   elSeek.addEventListener('change', commitSeek);
@@ -3163,7 +3202,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
     var root = document.documentElement;
     root.lang = LANG;
     root.classList.toggle('solf', !!T.notes);
-    document.title = T.title;
+    document.title = T.title + ' · Free Music Key Changer';
     var md = document.querySelector('meta[name="description"]');
     if (md) md.setAttribute('content', T.desc);
     var i, els;
@@ -3223,12 +3262,12 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
   function safeName(s) {
     return String(s || 'MR').replace(/\.[^.]+$/, '').replace(/[^0-9A-Za-zÀ-ɏЀ-ӿ぀-ヿ㐀-鿿가-힣 ._-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'MR';
   }
+  /* 파일명 꼬리표: 내 악기 기준 조성 + 속도 (예: F_1.0x, Am_0.95x, B♭_1.1x) */
   function keyFileTag() {
-    var n = LETTER_NAMES[wRoot(state.targetRoot)][0].replace('#', 'sharp');
-    var tag = n + (state.targetMode === 'minor' ? 'm' : '');
-    if (state.instr) tag += '_in' + LETTER_NAMES[state.instr][0].replace('#', 'sharp');
-    if (state.tempo !== 1) tag += '_' + state.tempo.toFixed(2) + 'x';
-    return tag;
+    var key = LETTER_INS[wRoot(state.targetRoot)] + (state.targetMode === 'minor' ? 'm' : '');
+    var t = String(Math.round(state.tempo * 100) / 100);
+    if (t.indexOf('.') < 0) t += '.0';
+    return key + '_' + t + 'x';
   }
   /* MP3 인코더(LAME, LGPL)는 저장할 때만 불러온다 */
   var lamePromise = null;
@@ -3246,7 +3285,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
   }
   function encodeMp3(lj, L, R, n, sr, onProgress, onDone, onFail) {
     var enc;
-    try { enc = new lj.Mp3Encoder(2, sr, 192); } catch (e) { onFail(e); return; }
+    try { enc = new lj.Mp3Encoder(2, sr, 320); } catch (e) { onFail(e); return; }
     var CH = 1152 * 20, i = 0, parts = [];
     var l16 = new Int16Array(CH), r16 = new Int16Array(CH);
     function to16(src, dst, off, len) {
@@ -3319,7 +3358,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url;
-            a.download = safeName(state.fileName) + '_TovKey_' + keyFileTag() + '.mp3';
+            a.download = safeName(state.fileName) + '_' + keyFileTag() + '.mp3';
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -3340,7 +3379,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
      색상 테마
      ========================================================= */
   var THEMES = [
-    { id: 'blue', c: 'linear-gradient(135deg,#2f6df6,#6a46f0)' },
+    { id: 'blue', c: 'linear-gradient(135deg,#2563eb,#6a46f0)' },
     { id: 'purple', c: '#5b47e0' },
     { id: 'pink', c: '#d93d86' },
     { id: 'green', c: '#0c9a74' },
@@ -3361,7 +3400,7 @@ html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e
       bs[j].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     var mt = document.querySelector('meta[name="theme-color"]');
-    if (mt) { try { mt.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2f6df6'); } catch (e) {} }
+    if (mt) { try { mt.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2563eb'); } catch (e) {} }
     if (save) store('mrkc.color', id);
   }
   function buildThemes() {
