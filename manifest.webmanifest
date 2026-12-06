@@ -1,6 +1,6 @@
 {
-  "name": "MR 키 체인저",
-  "short_name": "키 체인저",
+  "name": "KeyTok 키톡",
+  "short_name": "키톡",
   "description": "MR을 원하는 조성으로 바로 바꿔 재생하는 앱. 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기 지원.",
   "lang": "ko",
   "start_url": "./",
@@ -9,10 +9,28 @@
   "orientation": "portrait",
   "background_color": "#f4f3f8",
   "theme_color": "#5b47e0",
-  "categories": ["music", "education"],
+  "categories": [
+    "music",
+    "education"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

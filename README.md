@@ -1,4 +1,6 @@
-# MR 키 체인저
+# KeyTok 키톡
+
+톡 누르면 MR 조바꿈
 
 MR을 원하는 조성으로 바로 바꿔 재생하는 웹앱입니다.
 
@@ -14,4 +16,4 @@ MR을 원하는 조성으로 바로 바꿔 재생하는 웹앱입니다.
 
 ---
 
-**MR Key Changer** — play any backing track (MR) in any key with one tap. Transposing-instrument display (C, G, F ocarinas, B♭, E♭ instruments), automatic key detection, tempo control and A–B loop. Audio is processed only on your device. Available in 8 languages.
+**KeyTok** — play any backing track (MR) in any key with one tap. Transposing-instrument display (C, G, F ocarinas, B♭, E♭ instruments), automatic key detection, tempo control and A–B loop. Audio is processed only on your device. Available in 8 languages.
