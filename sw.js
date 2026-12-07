@@ -1,5 +1,5 @@
-/* MR 키 체인저 — 오프라인 실행용 서비스 워커 */
-const CACHE = 'mrkc-v23';
+/* TovKey — 오프라인 실행용 서비스 워커 */
+const CACHE = 'mrkc-v24';
 const FILES = ['./', './index.html', './manifest.webmanifest', './privacy.html', './vendor/lame.min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
@@ -13,7 +13,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request).then(r => {
+    /* 화면(HTML)은 브라우저 캐시를 건너뛰고 항상 최신본을 확인한다 */
+    fetch(e.request.mode === 'navigate' ? new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : e.request).then(r => {
       const copy = r.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
       return r;

@@ -3608,7 +3608,21 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      /* 앱을 다시 열 때마다 새 버전이 있는지 확인 */
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { reg.update(); } catch (e) {} } });
+    }).catch(function () {});
+  });
+  /* 새 버전이 설치되면 한 번만 새로 고쳐 바로 보여 준다 (MR을 불러온 상태면 건드리지 않고 다음에) */
+  var swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (swReloaded) return;
+    var loaded = document.getElementById('fileLoaded');
+    if (loaded && !loaded.hidden) return;
+    swReloaded = true;
+    location.reload();
+  });
 }
 </script>
 </body>
