@@ -24,4 +24,4 @@ MR을 원하는 조성으로 바로 바꿔 재생하는 웹앱입니다.
 MP3 저장에는 LAME MP3 인코더(lamejs, LGPL)를 별도 파일(vendor/lame.min.js)로 사용합니다. https://lame.sourceforge.io/
 
 
-© 2026 김윤주 (Kim Yunju), 한국예술심리상담연구소. All rights reserved. 자세한 내용은 LICENSE 파일을 참고하세요.
+© 2026 김윤주 (Kim Yunjoo), 한국예술심리상담연구소. All rights reserved. 자세한 내용은 LICENSE 파일을 참고하세요.
