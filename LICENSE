@@ -1,0 +1,18 @@
+Copyright (c) 2026 김윤주 (Kim Yunju), 한국예술심리상담연구소. All rights reserved.
+
+TovKey 토브키 — Free Music Key Changer
+
+이 저장소의 코드, 디자인, 로고, 아이콘, 홍보 이미지, 문구는 저작권자의 소유입니다.
+누구나 https://goviola1-bot.github.io/mr-key-changer/ 에서 앱을 무료로 사용할 수 있지만,
+저작권자의 서면 허락 없이 전부 또는 일부를 복제, 수정, 재배포하거나 다른 앱·서비스에 사용할 수 없습니다.
+
+The code, design, logo, icons, promotional images and text in this repository are owned by the copyright holder.
+Anyone may use the app for free at the address above, but you may not copy, modify, redistribute, or reuse
+any part of it in another app or service without written permission from the copyright holder.
+
+예외 / Exception
+vendor/lame.min.js 는 LAME MP3 인코더(lamejs)로, 저작권자의 것이 아니며 GNU LGPL 라이선스를 따릅니다.
+자세한 내용은 vendor/LAME-LICENSE.txt 와 https://lame.sourceforge.io/ 를 참고하세요.
+vendor/lame.min.js is the LAME MP3 encoder (lamejs), licensed under the GNU LGPL; see vendor/LAME-LICENSE.txt.
+
+문의 / Contact: goviola1@gmail.com
