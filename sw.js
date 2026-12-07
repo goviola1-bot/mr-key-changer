@@ -1,5 +1,5 @@
 /* TovKey — 오프라인 실행용 서비스 워커 */
-const CACHE = 'mrkc-v25';
+const CACHE = 'mrkc-v26';
 const FILES = ['./', './index.html', './manifest.webmanifest', './privacy.html', './vendor/lame.min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {

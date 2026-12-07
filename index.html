@@ -628,6 +628,21 @@ html[lang=ko] body{word-break:keep-all}
 .tile:disabled:active{transform:none}
 .field select:disabled{opacity:.55}
 @media (min-width:900px){ .cols-right{position:sticky;top:12px} }
+
+/* ===== 제목(TovKey 토브키)을 테마별로 더 진하고 선명하게 ===== */
+:root{--title-1:#6b3a17;--title-2:#8a4f22}
+html[data-color=green]{--title-1:#165438;--title-2:#1f6e48}
+html[data-color=gray]{--title-1:#232a33;--title-2:#3a4350}
+html[data-color=pink]{--title-1:#8e1a50;--title-2:#b02566}
+html[data-color=navy]{--title-1:#10305f;--title-2:#1c4c8f}
+@media (prefers-color-scheme: dark){
+  :root{--title-1:#ffab52;--title-2:#ff8f2e}
+  html[data-color=green]{--title-1:#3ee68a;--title-2:#22cf74}
+  html[data-color=gray]{--title-1:#ffffff;--title-2:#d3dbe6}
+  html[data-color=pink]{--title-1:#ff6aad;--title-2:#ff4596}
+  html[data-color=navy]{--title-1:#5fb0ff;--title-2:#3b8ef7}
+}
+.hd h1{background:linear-gradient(90deg,var(--title-1),var(--title-2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;letter-spacing:-0.025em}
 </style>
 </head>
 <body>
