@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>TovKey 토브키 · 무료 MR 조옮김 프로그램</title>
-<meta name="theme-color" content="#8a5531" />
+<meta name="theme-color" content="#1f4c8a" />
 <meta name="description" content="TovKey 토브키 — MR을 원하는 조성으로 바로 바꿔 재생 · 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="icons/icon-192.png" />
@@ -498,17 +498,17 @@ html.solf .tile__root i{display:block;margin-top:1px}
 /* 화면 순서: 원곡 키 → 내 악기 키 → 조성 선택 → 현재 조성 → 재생·저장 */
 
 /* ===== TovKey 색상 테마 (기본 파랑→보라) ===== */
-:root{--accent:#8a5531;--accent-2:#b87a45;--accent-soft:#f5ebe2;--accent-ink:#ffffff}
+:root{--accent:#1f4c8a;--accent-2:#3a72c0;--accent-soft:#e4edf9;--accent-ink:#ffffff}
+html[data-color=brown]{--accent:#8a5531;--accent-2:#b87a45;--accent-soft:#f5ebe2}
 html[data-color=green]{--accent:#2b7350;--accent-2:#3f9a6c;--accent-soft:#e2f2e9}
 html[data-color=gray]{--accent:#4b5563;--accent-2:#717c8c;--accent-soft:#eceef2}
 html[data-color=pink]{--accent:#bb2f6f;--accent-2:#dc5a96;--accent-soft:#fcebf3}
-html[data-color=navy]{--accent:#1f4c8a;--accent-2:#3a72c0;--accent-soft:#e4edf9}
 @media (prefers-color-scheme: dark){
-  :root{--accent:#e0a36c;--accent-2:#f2c592;--accent-soft:#3a2a1d;--accent-ink:#1a120b}
+  :root{--accent:#82b2f2;--accent-2:#abcbf8;--accent-soft:#18253d;--accent-ink:#0b1424}
+  html[data-color=brown]{--accent:#e0a36c;--accent-2:#f2c592;--accent-soft:#3a2a1d;--accent-ink:#1a120b}
   html[data-color=green]{--accent:#6fd09f;--accent-2:#a2e8c4;--accent-soft:#163326}
   html[data-color=gray]{--accent:#b8c2cf;--accent-2:#dce2ea;--accent-soft:#2a2f37}
   html[data-color=pink]{--accent:#ff8fbe;--accent-2:#ffb8d6;--accent-soft:#3a1d2c}
-  html[data-color=navy]{--accent:#82b2f2;--accent-2:#abcbf8;--accent-soft:#18253d}
 }
 .cardhead h2,.hero .hero__label,.btn--primary,.playbtn,.stepbtn,.drop__icon{
   background:linear-gradient(135deg,var(--accent),var(--accent-2))
@@ -630,19 +630,24 @@ html[lang=ko] body{word-break:keep-all}
 @media (min-width:900px){ .cols-right{position:sticky;top:12px} }
 
 /* ===== 제목(TovKey 토브키)을 테마별로 더 진하고 선명하게 ===== */
-:root{--title-1:#6b3a17;--title-2:#8a4f22}
+:root{--title-1:#10305f;--title-2:#1c4c8f}
+html[data-color=brown]{--title-1:#6b3a17;--title-2:#8a4f22}
 html[data-color=green]{--title-1:#165438;--title-2:#1f6e48}
 html[data-color=gray]{--title-1:#232a33;--title-2:#3a4350}
 html[data-color=pink]{--title-1:#8e1a50;--title-2:#b02566}
-html[data-color=navy]{--title-1:#10305f;--title-2:#1c4c8f}
 @media (prefers-color-scheme: dark){
-  :root{--title-1:#ffab52;--title-2:#ff8f2e}
+  :root{--title-1:#5fb0ff;--title-2:#3b8ef7}
+  html[data-color=brown]{--title-1:#ffab52;--title-2:#ff8f2e}
   html[data-color=green]{--title-1:#3ee68a;--title-2:#22cf74}
   html[data-color=gray]{--title-1:#ffffff;--title-2:#d3dbe6}
   html[data-color=pink]{--title-1:#ff6aad;--title-2:#ff4596}
-  html[data-color=navy]{--title-1:#5fb0ff;--title-2:#3b8ef7}
 }
 .hd h1{background:linear-gradient(90deg,var(--title-1),var(--title-2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;letter-spacing:-0.025em}
+
+/* ===== 머리말 다듬기: 영어 부제 선명하게 · 한글 부제 크게 · 슬로건 굵게 ===== */
+.hd__tag{font-size:13px;font-weight:800;color:var(--title-2);background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--title-2) 35%,transparent)}
+.hd__tag--ko{font-size:14.5px;font-weight:700;color:var(--ink);background:transparent;box-shadow:none;border:1px solid var(--line);padding:5px 12px}
+.hd__sub{font-size:15px;font-weight:700;color:var(--ink);line-height:1.5}
 </style>
 </head>
 <body>
@@ -3563,19 +3568,19 @@ html[data-color=navy]{--title-1:#10305f;--title-2:#1c4c8f}
      색상 테마
      ========================================================= */
   var THEMES = [
+    { id: 'navy', c: '#1f4c8a' },
     { id: 'brown', c: '#8a5531' },
     { id: 'green', c: '#2b7350' },
     { id: 'gray', c: '#4b5563' },
-    { id: 'pink', c: '#bb2f6f' },
-    { id: 'navy', c: '#1f4c8a' }
+    { id: 'pink', c: '#bb2f6f' }
   ];
-  var curTheme = 'brown';
+  var curTheme = 'navy';
   function setTheme(id, save) {
     var ok = false;
     for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) ok = true;
-    if (!ok) id = 'brown';
+    if (!ok) id = 'navy';
     curTheme = id;
-    if (id === 'brown') document.documentElement.removeAttribute('data-color');
+    if (id === 'navy') document.documentElement.removeAttribute('data-color');
     else document.documentElement.setAttribute('data-color', id);
     var bs = document.querySelectorAll('.tdot');
     for (var j = 0; j < bs.length; j++) {
@@ -3584,7 +3589,7 @@ html[data-color=navy]{--title-1:#10305f;--title-2:#1c4c8f}
       bs[j].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     var mt = document.querySelector('meta[name="theme-color"]');
-    if (mt) { try { mt.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8a5531'); } catch (e) {} }
+    if (mt) { try { mt.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#1f4c8a'); } catch (e) {} }
     if (save) store('mrkc.color', id);
   }
   function buildThemes() {
@@ -3599,7 +3604,7 @@ html[data-color=navy]{--title-1:#10305f;--title-2:#1c4c8f}
     });
     var saved = null;
     try { saved = localStorage.getItem('mrkc.color'); } catch (e) {}
-    setTheme(saved || 'brown', false);
+    setTheme(saved || 'navy', false);
   }
 
   /* =========================================================
