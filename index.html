@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>TovKey 토브키 · 무료 MR 조옮김 프로그램</title>
-<meta name="theme-color" content="#2563eb" />
+<meta name="theme-color" content="#8a5531" />
 <meta name="description" content="TovKey 토브키 — MR을 원하는 조성으로 바로 바꿔 재생 · 오카리나 C·G·F관, B♭·E♭ 악기 기준 표기" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="icons/icon-192.png" />
@@ -498,17 +498,17 @@ html.solf .tile__root i{display:block;margin-top:1px}
 /* 화면 순서: 원곡 키 → 내 악기 키 → 조성 선택 → 현재 조성 → 재생·저장 */
 
 /* ===== TovKey 색상 테마 (기본 파랑→보라) ===== */
-:root{--accent:#2563eb;--accent-2:#6a46f0;--accent-soft:#e8efff;--accent-ink:#ffffff}
-html[data-color=purple]{--accent:#5b47e0;--accent-2:#9b4be6;--accent-soft:#eeebfd}
-html[data-color=pink]{--accent:#d93d86;--accent-2:#9b4be6;--accent-soft:#fdebf3}
-html[data-color=green]{--accent:#0c9a74;--accent-2:#2f6df6;--accent-soft:#e2f5ee}
-html[data-color=orange]{--accent:#e56d0c;--accent-2:#d93d86;--accent-soft:#fff0e2}
+:root{--accent:#8a5531;--accent-2:#b87a45;--accent-soft:#f5ebe2;--accent-ink:#ffffff}
+html[data-color=green]{--accent:#2b7350;--accent-2:#3f9a6c;--accent-soft:#e2f2e9}
+html[data-color=gray]{--accent:#4b5563;--accent-2:#717c8c;--accent-soft:#eceef2}
+html[data-color=pink]{--accent:#bb2f6f;--accent-2:#dc5a96;--accent-soft:#fcebf3}
+html[data-color=navy]{--accent:#1f4c8a;--accent-2:#3a72c0;--accent-soft:#e4edf9}
 @media (prefers-color-scheme: dark){
-  :root{--accent:#6f9bff;--accent-2:#a08bff;--accent-soft:#1a2342;--accent-ink:#0d1020}
-  html[data-color=purple]{--accent:#8b78ff;--accent-2:#c08bff;--accent-soft:#221d3a}
-  html[data-color=pink]{--accent:#ff7fb5;--accent-2:#c08bff;--accent-soft:#3a1d2c}
-  html[data-color=green]{--accent:#3bd6a0;--accent-2:#6f9bff;--accent-soft:#143229}
-  html[data-color=orange]{--accent:#ffa24d;--accent-2:#ff7fb5;--accent-soft:#3a2814}
+  :root{--accent:#e0a36c;--accent-2:#f2c592;--accent-soft:#3a2a1d;--accent-ink:#1a120b}
+  html[data-color=green]{--accent:#6fd09f;--accent-2:#a2e8c4;--accent-soft:#163326}
+  html[data-color=gray]{--accent:#b8c2cf;--accent-2:#dce2ea;--accent-soft:#2a2f37}
+  html[data-color=pink]{--accent:#ff8fbe;--accent-2:#ffb8d6;--accent-soft:#3a1d2c}
+  html[data-color=navy]{--accent:#82b2f2;--accent-2:#abcbf8;--accent-soft:#18253d}
 }
 .cardhead h2,.hero .hero__label,.btn--primary,.playbtn,.stepbtn,.drop__icon{
   background:linear-gradient(135deg,var(--accent),var(--accent-2))
@@ -579,9 +579,6 @@ body{overflow-wrap:break-word;word-break:normal}
 html[lang=ko] body{word-break:keep-all}
 :root{--ink-2:#55516a;--ink-3:#716d84}
 @media (prefers-color-scheme: dark){:root{--ink-2:#c4bfd4;--ink-3:#a39eb5}}
-html[data-color=pink]{--accent:#c42f74}
-html[data-color=green]{--accent:#087a5c}
-html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
 .hd__tag{
   align-self:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.01em;
   color:var(--accent);background:var(--accent-soft);white-space:nowrap
@@ -636,7 +633,7 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
 <body>
 <div class="wrap">
   <header class="hd">
-    <svg class="hd__logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b8cff"/><stop offset="1" stop-color="#5a3df0"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"><path d="M118 214 A146 146 0 0 1 362 128"/><path d="M396 316 A146 146 0 0 1 150 384"/></g><path d="M392 92 L388 168 L322 136 Z" fill="#fff"/><path d="M120 420 L124 344 L190 376 Z" fill="#fff"/><path d="M168 190 H318 V232 H268 V352 H218 V232 H168 Z" fill="#fff"/><g fill="#fff" transform="translate(-8 -4)"><ellipse cx="322" cy="330" rx="27" ry="21" transform="rotate(-20 322 330)"/><rect x="337" y="232" width="14" height="96" rx="5"/><path d="M344 232 C372 240 392 254 384 288 C378 268 364 262 344 262 Z"/></g></svg>
+    <svg class="hd__logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent-2)"/><stop offset="1" style="stop-color:var(--accent)"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"><path d="M118 214 A146 146 0 0 1 362 128"/><path d="M396 316 A146 146 0 0 1 150 384"/></g><path d="M392 92 L388 168 L322 136 Z" fill="#fff"/><path d="M120 420 L124 344 L190 376 Z" fill="#fff"/><path d="M168 190 H318 V232 H268 V352 H218 V232 H168 Z" fill="#fff"/><g fill="#fff" transform="translate(-8 -4)"><ellipse cx="322" cy="330" rx="27" ry="21" transform="rotate(-20 322 330)"/><rect x="337" y="232" width="14" height="96" rx="5"/><path d="M344 232 C372 240 392 254 384 288 C378 268 364 262 344 262 Z"/></g></svg>
     <h1 data-i18n="title">TovKey 토브키</h1>
     <span class="hd__tag">Free Music Key Changer</span>
     <span class="hd__tag hd__tag--ko" id="hdTag2">무료 MR 조옮김 프로그램</span>
@@ -3551,19 +3548,19 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
      색상 테마
      ========================================================= */
   var THEMES = [
-    { id: 'blue', c: 'linear-gradient(135deg,#2563eb,#6a46f0)' },
-    { id: 'purple', c: '#5b47e0' },
-    { id: 'pink', c: '#d93d86' },
-    { id: 'green', c: '#0c9a74' },
-    { id: 'orange', c: '#e56d0c' }
+    { id: 'brown', c: '#8a5531' },
+    { id: 'green', c: '#2b7350' },
+    { id: 'gray', c: '#4b5563' },
+    { id: 'pink', c: '#bb2f6f' },
+    { id: 'navy', c: '#1f4c8a' }
   ];
-  var curTheme = 'blue';
+  var curTheme = 'brown';
   function setTheme(id, save) {
     var ok = false;
     for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) ok = true;
-    if (!ok) id = 'blue';
+    if (!ok) id = 'brown';
     curTheme = id;
-    if (id === 'blue') document.documentElement.removeAttribute('data-color');
+    if (id === 'brown') document.documentElement.removeAttribute('data-color');
     else document.documentElement.setAttribute('data-color', id);
     var bs = document.querySelectorAll('.tdot');
     for (var j = 0; j < bs.length; j++) {
@@ -3572,7 +3569,7 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
       bs[j].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     var mt = document.querySelector('meta[name="theme-color"]');
-    if (mt) { try { mt.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2563eb'); } catch (e) {} }
+    if (mt) { try { mt.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8a5531'); } catch (e) {} }
     if (save) store('mrkc.color', id);
   }
   function buildThemes() {
@@ -3587,7 +3584,7 @@ html[data-color=orange]{--accent:#c25400;--accent-2:#c42f74}
     });
     var saved = null;
     try { saved = localStorage.getItem('mrkc.color'); } catch (e) {}
-    setTheme(saved || 'blue', false);
+    setTheme(saved || 'brown', false);
   }
 
   /* =========================================================
