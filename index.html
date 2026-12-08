@@ -537,7 +537,7 @@ html.dark[data-color=pink]{--accent:#ff8fbe;--accent-2:#ffb8d6;--accent-soft:#3a
   transition:transform .12s ease,opacity .15s
 }
 .savebtn:active{transform:scale(.98)}
-.savebtn:disabled{opacity:.4;box-shadow:none;cursor:default}
+.savebtn:disabled{opacity:1;box-shadow:0 12px 24px -16px var(--accent);cursor:not-allowed}
 .savebtn svg{width:18px;height:18px;flex:0 0 auto}
 .savehint{margin:7px 2px 0;font-size:11.5px;color:var(--ink-3);text-align:center;line-height:1.45}
 
@@ -677,6 +677,8 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
 .recent__meta{font-size:11.5px;color:var(--ink-3)}
 .recent__del{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink-3);font-size:18px;line-height:1;cursor:pointer;padding:0}
 .recent__del:hover{color:var(--ink);border-color:var(--ink-3)}
+
+.speed__lbl{font-size:13px;font-weight:800;color:var(--accent);padding:0 4px 0 6px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -805,6 +807,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
           </div>
           <div class="player__spacer"></div>
           <div class="speed">
+            <span class="speed__lbl" data-i18n="speedLbl">속도</span>
             <button class="stepbtn" id="tempoDown" type="button" data-i18n-aria="slower" aria-label="속도 느리게">−</button>
             <button class="speedval" id="tempoVal" type="button" data-i18n-aria="speedReset" aria-label="속도, 눌러서 1.00배속으로">1.00×</button>
             <button class="stepbtn" id="tempoUp" type="button" data-i18n-aria="faster" aria-label="속도 빠르게">+</button>
@@ -2047,6 +2050,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
   for (var vk in V10) { if (LANGS[vk]) { for (var vkk in V10[vk]) LANGS[vk][vkk] = V10[vk][vkk]; } }
 
   var RECENT_I18N = {"ko": {"recentTitle": "최근 파일", "recentNote": "이 기기에만 저장됩니다", "recentDel": "목록에서 지우기", "recentErr": "저장된 파일을 열 수 없습니다. 다시 올려 주세요."}, "en": {"recentTitle": "Recent files", "recentNote": "Saved only on this device", "recentDel": "Remove from list", "recentErr": "This saved file could not be opened. Please open it again."}, "ja": {"recentTitle": "最近のファイル", "recentNote": "この端末にのみ保存されます", "recentDel": "リストから削除", "recentErr": "保存したファイルを開けませんでした。もう一度読み込んでください。"}, "zh": {"recentTitle": "最近的文件", "recentNote": "仅保存在本设备上", "recentDel": "从列表中删除", "recentErr": "无法打开已保存的文件，请重新上传。"}, "es": {"recentTitle": "Archivos recientes", "recentNote": "Se guardan solo en este dispositivo", "recentDel": "Quitar de la lista", "recentErr": "No se pudo abrir el archivo guardado. Ábrelo de nuevo."}, "pt": {"recentTitle": "Arquivos recentes", "recentNote": "Salvos apenas neste dispositivo", "recentDel": "Remover da lista", "recentErr": "Não foi possível abrir o arquivo salvo. Abra-o novamente."}, "id": {"recentTitle": "File terbaru", "recentNote": "Hanya disimpan di perangkat ini", "recentDel": "Hapus dari daftar", "recentErr": "File tersimpan tidak dapat dibuka. Silakan buka lagi."}, "fr": {"recentTitle": "Fichiers récents", "recentNote": "Enregistrés uniquement sur cet appareil", "recentDel": "Retirer de la liste", "recentErr": "Impossible d'ouvrir ce fichier enregistré. Ouvrez-le à nouveau."}, "ru": {"recentTitle": "Недавние файлы", "recentNote": "Хранятся только на этом устройстве", "recentDel": "Убрать из списка", "recentErr": "Не удалось открыть сохранённый файл. Откройте его снова."}};
+  for (var sk in {"ko": "속도", "en": "Speed", "ja": "速度", "zh": "速度", "es": "Velocidad", "pt": "Velocidade", "id": "Kecepatan", "fr": "Vitesse", "ru": "Скорость"}) (function(k,v){ if (LANGS[k]) LANGS[k].speedLbl = v; })(sk, {"ko": "속도", "en": "Speed", "ja": "速度", "zh": "速度", "es": "Velocidad", "pt": "Velocidade", "id": "Kecepatan", "fr": "Vitesse", "ru": "Скорость"}[sk]);
   for (var rk in RECENT_I18N) { if (LANGS[rk]) { for (var rkk in RECENT_I18N[rk]) LANGS[rk][rkk] = RECENT_I18N[rk][rkk]; } }
   /* 저작권 표시: 한국어는 한글, 다른 언어는 영문 */
   for (var cl in LANGS) { LANGS[cl].copy = cl === 'ko' ? '© 2026 김윤주 · 한국예술심리상담연구소' : '© 2026 Kim Yunjoo\nKorean Institute of Arts & Psychological Counseling'; }
