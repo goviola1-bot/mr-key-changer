@@ -850,54 +850,88 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
      ========================================================= */
   /* #region MRCore */
   function MRCore(rate, post) {
-    /* ===== Peak Phase-Locking Phase Vocoder (Laroche & Dolson) =====
-       - N=2048 분석/합성 FFT, Hs=256 (87.5% 오버랩), sqrt(hann) 창 → COLA 합 4.0
-       - 스테레오를 하나의 복소 FFT 로 패킹 (re=L, im=R) → 정/역방향 각 1회
-       - 피크 빈에서만 위상 누적, 주변 빈은 피크와 같은 위상 회전을 받는다
-         (빈마다 합성 위상 누적값을 따로 들고 있어 피크가 옮겨가도 위상이 끊기지 않음)
-       - 스트레치 배율 = pitch/tempo, 출력단 큐빅 리샘플(pitch)로
-         최종 피치 pitch · 템포 tempo 를 정확히 맞춘다
+    /* ===== 다중 해상도 Peak Phase-Locking Phase Vocoder (v1.1) =====
+       - 낮은 음(1000Hz 아래): 8192 창 · 합성 홉 512 → 베이스·저음 합창이 뭉개지거나 웅웅거리지 않게
+       - 높은 음: 2048 창 · 합성 홉 256 → 타악기·고음은 또렷하게
+       - 두 밴드는 프레임 중심을 맞추고 700~1000Hz 코사인 크로스오버로 나눈다
+       - 어택(드럼·첫소리)에서는 250Hz 아래 위상을 원음에 다시 맞춰 저음 번짐을 줄인다
+       - 위상은 피크 빈에서만 계산(atan2) → 예전보다 가볍다
+       - 긴 창 때문에 생기는 지연은 시작할 때 잘라내 타이밍은 예전과 같다
+       - 스테레오를 하나의 복소 FFT 로 패킹, 출력단 큐빅 리샘플로 pitch·tempo 를 맞춘다
        - 0반음 & 1.00× 는 원본 그대로 바이패스
-       - v1.0.1: 실제 정수 분석 홉으로 위상 계산, 키를 올릴 때 고역 접힘 방지, 부드러운 피크 리미터, 87.5% 겹침
        AudioWorkletGlobalScope 에서도 돌 수 있도록 DOM 의존 없음. */
-    var N = 2048, HOP = 256, RING = 16 * HOP, POOL = 16384;
-    var HALF = N >> 1;
-    var TWO_PI = Math.PI * 2, WK = TWO_PI / N;
+    var N0 = 2048, HOP = 256, RING = 16 * HOP;
+    var TWO_PI = Math.PI * 2;
     var self = this;
     var i, k, c, n;
+    var SR0 = (rate > 0) ? rate : 44100;
 
-    /* --- sqrt(hann) 창 (분석·합성 곱 = hann, 87.5% 겹침 COLA 합 = 4.0) --- */
-    var WIN = new Float64Array(N);
-    for (i = 0; i < N; i++) WIN[i] = Math.sqrt(0.5 - 0.5 * Math.cos(TWO_PI * i / N));
+    /* ===== 다중 해상도 밴드 =====
+       낮은 음(XO_HI Hz 아래)은 긴 창(NL)으로 주파수를 촘촘히 보고,
+       높은 음은 짧은 창(N0)으로 시간 변화를 또렷하게 본다.
+       두 밴드는 프레임 중심을 맞추고, 스펙트럼에서 코사인 크로스오버로 나눈다. */
+    var NL = 8192, XO_LO = 700, XO_HI = 1000;
+    var N = NL;                               /* 가장 긴 창 (OLA 버퍼 길이) */
+    var DL = (NL - N0) >> 1;                  /* 긴 창 대비 지연 */
+    var POOL = 4 * NL + 8192;
 
-    /* --- 크기 2048 radix-2 FFT (비트 반전 + 트위들 테이블) --- */
-    var REV = new Uint16Array(N);
-    var bits = 0;
-    while ((1 << bits) < N) bits++;
-    for (i = 0; i < N; i++) {
-      var rv = 0, xv = i;
-      for (k = 0; k < bits; k++) { rv = (rv << 1) | (xv & 1); xv >>= 1; }
-      REV[i] = rv;
+    function makeBand(Nb, kind) {
+      var B = { N: Nb, HALF: Nb >> 1, off: (Nb - N0) >> 1, kind: kind, resetOK: true, hopMul: (kind === 'low') ? 2 : 1, prevStart: 0 };
+      var H = B.HALF;
+      B.WK = TWO_PI / Nb;
+      B.WIN = new Float64Array(Nb);
+      for (i = 0; i < Nb; i++) B.WIN[i] = Math.sqrt(0.5 - 0.5 * Math.cos(TWO_PI * i / Nb));
+      B.REV = new Uint32Array(Nb);
+      var bits = 0;
+      while ((1 << bits) < Nb) bits++;
+      for (i = 0; i < Nb; i++) {
+        var rv = 0, xv = i;
+        for (k = 0; k < bits; k++) { rv = (rv << 1) | (xv & 1); xv >>= 1; }
+        B.REV[i] = rv;
+      }
+      B.COS = new Float64Array(H); B.SIN = new Float64Array(H);
+      for (i = 0; i < H; i++) { B.COS[i] = Math.cos(TWO_PI * i / Nb); B.SIN[i] = Math.sin(TWO_PI * i / Nb); }
+      B.zRe = new Float64Array(Nb); B.zIm = new Float64Array(Nb);
+      B.cRe = [new Float64Array(H + 1), new Float64Array(H + 1)];
+      B.cIm = [new Float64Array(H + 1), new Float64Array(H + 1)];
+      B.prevRe = [new Float64Array(H + 1), new Float64Array(H + 1)];
+      B.prevIm = [new Float64Array(H + 1), new Float64Array(H + 1)];
+      B.rot = [new Float64Array(H + 1), new Float64Array(H + 1)];
+      B.oRe = [new Float64Array(H + 1), new Float64Array(H + 1)];
+      B.oIm = [new Float64Array(H + 1), new Float64Array(H + 1)];
+      B.PW = new Float64Array(H + 1);
+      B.pkBin = new Int32Array(H + 2);
+      B.pkC = new Float64Array(H + 2); B.pkS = new Float64Array(H + 2); B.pkTh = new Float64Array(H + 2);
+      /* 크로스오버 이득 */
+      B.G = new Float64Array(H + 1);
+      var hz = SR0 / Nb, kTop = H;
+      for (k = 0; k <= H; k++) {
+        var f = k * hz, gl;
+        if (f <= XO_LO) gl = 1; else if (f >= XO_HI) gl = 0;
+        else gl = 0.5 + 0.5 * Math.cos(Math.PI * (f - XO_LO) / (XO_HI - XO_LO));
+        B.G[k] = (kind === 'all') ? 1 : ((kind === 'low') ? gl : 1 - gl);
+      }
+      if (kind === 'low') { kTop = Math.min(H, Math.ceil(XO_HI / hz) + 4); }
+      B.kTop = kTop;
+      B.kBot = 0;
+
+      return B;
     }
-    var COS = new Float64Array(HALF), SIN = new Float64Array(HALF);
-    for (i = 0; i < HALF; i++) {
-      COS[i] = Math.cos(TWO_PI * i / N);
-      SIN[i] = Math.sin(TWO_PI * i / N);
-    }
 
-    function fft(re, im, inverse) {
+    function fftB(B, re, im, inverse) {
+      var Nb = B.N, REV = B.REV, COS = B.COS, SIN = B.SIN;
       var a, b, j, sz, half, step, idx, wr, wi, tr, ti, p1, p2, s;
-      for (a = 0; a < N; a++) {
+      for (a = 0; a < Nb; a++) {
         b = REV[a];
         if (b > a) {
           tr = re[a]; re[a] = re[b]; re[b] = tr;
           tr = im[a]; im[a] = im[b]; im[b] = tr;
         }
       }
-      for (sz = 2; sz <= N; sz <<= 1) {
+      for (sz = 2; sz <= Nb; sz <<= 1) {
         half = sz >> 1;
-        step = N / sz;
-        for (a = 0; a < N; a += sz) {
+        step = Nb / sz;
+        for (a = 0; a < Nb; a += sz) {
           for (j = 0; j < half; j++) {
             idx = j * step;
             wr = COS[idx];
@@ -914,25 +948,12 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
         }
       }
       if (inverse) {
-        s = 1 / N;
-        for (a = 0; a < N; a++) { re[a] *= s; im[a] *= s; }
+        s = 1 / Nb;
+        for (a = 0; a < Nb; a++) { re[a] *= s; im[a] *= s; }
       }
     }
 
-    /* --- 작업 버퍼 --- */
-    var zRe = new Float64Array(N), zIm = new Float64Array(N);            /* FFT 입출력 겸용 */
-    var cRe = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];  /* 채널별 분석 스펙트럼 */
-    var cIm = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];
-    var anaPha = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];   /* 현재 분석 위상 */
-    var prePha = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];   /* 직전 분석 위상 */
-    var synPha = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];   /* 빈별 합성 위상 누적 */
-    var oRe = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];  /* 합성 스펙트럼 */
-    var oIm = [new Float64Array(HALF + 1), new Float64Array(HALF + 1)];
-    var PW = new Float64Array(HALF + 1);
-    var pkBin = [new Int32Array(HALF + 2), new Int32Array(HALF + 2)];
-    var pkC = [new Float64Array(HALF + 2), new Float64Array(HALF + 2)];
-    var pkS = [new Float64Array(HALF + 2), new Float64Array(HALF + 2)];
-    var pkTh = [new Float64Array(HALF + 2), new Float64Array(HALF + 2)];
+    var BANDS = (NL > N0) ? [makeBand(NL, 'low'), makeBand(N0, 'high')] : [makeBand(N0, 'all')];
 
     this.sampleRate = (rate > 0) ? rate : 44100;
     this.post = (typeof post === 'function') ? post : function () {};
@@ -1017,8 +1038,10 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
 
     /* 위상 추적 상태 초기화 (로드·시크 시) */
     this.resetPhase = function () {
-      for (var ci = 0; ci < 2; ci++) {
-        anaPha[ci].fill(0); prePha[ci].fill(0); synPha[ci].fill(0);
+      for (var bi = 0; bi < BANDS.length; bi++) {
+        for (var ci = 0; ci < 2; ci++) {
+          BANDS[bi].prevRe[ci].fill(0); BANDS[bi].prevIm[ci].fill(0); BANDS[bi].rot[ci].fill(0);
+        }
       }
       self.fresh = true;
     };
@@ -1027,6 +1050,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
     this.resetStretch = function () {
       self.clearQueue();
       self.acc = [new Float64Array(N), new Float64Array(N)];
+      self.skipPool = DL;
       self.resetPhase();
     };
 
@@ -1035,6 +1059,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
       if (m.type === 'load') {
         self.ch = m.channels || [];
         self.len = m.length || 0;
+        buildOnsets();
         self.pos = 0;
         self.prev = 0;
         self.reportAcc = 0;
@@ -1116,174 +1141,192 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
       return true;
     }
 
+
+    /* ===== 어택(타악기·첫소리) 지도: 256 샘플 블록마다 에너지 급상승 정도 0~1 ===== */
+    var ONS = new Float32Array(0);
+    function buildOnsets() {
+      var len = self.len, chs = self.ch;
+      var nb = Math.ceil(len / HOP) + 2;
+      var E = new Float64Array(nb);
+      var nc = chs.length;
+      for (var b = 0; b < nb; b++) {
+        var a0 = b * HOP, a1 = Math.min(len, a0 + HOP), e = 0;
+        for (var ci = 0; ci < nc; ci++) {
+          var d = chs[ci];
+          for (var x = a0; x < a1; x++) e += d[x] * d[x];
+        }
+        E[b] = e;
+      }
+      ONS = new Float32Array(nb);
+      for (b = 0; b < nb; b++) {
+        var pm = 0, cnt = 0;
+        for (var j = Math.max(0, b - 8); j < b; j++) { pm += E[j]; cnt++; }
+        pm = cnt ? pm / cnt : 0;
+        var r = 10 * Math.log(((E[b] + E[b + 1 < nb ? b + 1 : b]) * 0.5 + 1e-9) / (pm + 1e-9)) / Math.LN10;
+        var v = (r - 3) / 6;
+        ONS[b] = v <= 0 ? 0 : (v >= 1 ? 1 : v);
+      }
+    }
+    /* 프레임 중심 가까이에 뚜렷한 어택이 있는가 */
+    function onsetNear(center, wBlocks) {
+      if (!ONS.length) return false;
+      var b0 = Math.max(0, Math.floor(center / HOP) - wBlocks), b1 = Math.min(ONS.length - 1, Math.floor(center / HOP) + wBlocks);
+      for (var b = b0; b <= b1; b++) if (ONS[b] >= 0.5) return true;
+      return false;
+    }
+    /* 한 밴드의 한 프레임: 분석 → 피크 위상 고정 → 합성 → acc 에 OLA */
+    function bandFrame(B, start, hopA, fresh, srcL, srcR, len, rstK) {
+      var HS = HOP * B.hopMul;
+      hopA = (fresh || !(start - B.prevStart > 0)) ? hopA * B.hopMul : (start - B.prevStart);
+      B.prevStart = start;
+      var Nb = B.N, H = B.HALF, WIN = B.WIN, zRe = B.zRe, zIm = B.zIm, WK = B.WK;
+      var s0 = start - B.off;
+      var w, x, k2, zr, zi, cr, ci, dr, di, q;
+      if (s0 >= 0 && s0 + Nb <= len - 512) {
+        for (n = 0; n < Nb; n++) { w = WIN[n]; x = s0 + n; zRe[n] = srcL[x] * w; zIm[n] = srcR[x] * w; }
+      } else for (n = 0; n < Nb; n++) {
+        x = s0 + n;
+        if (x >= 0 && x < len) {
+          w = WIN[n] * tailGain(x, len);
+          zRe[n] = srcL[x] * w;
+          zIm[n] = srcR[x] * w;
+        } else { zRe[n] = 0; zIm[n] = 0; }
+      }
+      fftB(B, zRe, zIm, false);
+      var kb = B.kBot, kt = B.kTop;
+      var kEnd = kt < H ? kt + 1 : H;
+      for (k = kb; k <= kEnd; k++) {
+        k2 = (k === 0) ? 0 : (Nb - k);
+        zr = zRe[k]; zi = zIm[k];
+        cr = zRe[k2]; ci = -zIm[k2];
+        dr = zr - cr; di = zi - ci;
+        var xlr = 0.5 * (zr + cr), xli = 0.5 * (zi + ci);
+        var xrr = 0.5 * di, xri = -0.5 * dr;
+        B.cRe[0][k] = xlr; B.cIm[0][k] = xli;
+        B.cRe[1][k] = xrr; B.cIm[1][k] = xri;
+      }
+      var PW = B.PW, pb = B.pkBin, pc = B.pkC, ps = B.pkS, pt = B.pkTh, G = B.G;
+      for (c = 0; c < 2; c++) {
+        var ar = B.cRe[c], ai = B.cIm[c];
+        var pRe = B.prevRe[c], pIm = B.prevIm[c], rot = B.rot[c];
+        var orr = B.oRe[c], oii = B.oIm[c];
+        var npk = 0, pk, pw, maxPw = 0;
+        for (k = kb; k <= kEnd; k++) {
+          pw = ar[k] * ar[k] + ai[k] * ai[k];
+          PW[k] = pw;
+          if (pw > maxPw) maxPw = pw;
+        }
+        if (maxPw > 1e-14) {
+          var floorP = maxPw * 1e-6;
+          for (k = Math.max(1, kb + 1); k < kEnd && k < H; k++) {
+            pw = PW[k];
+            if (pw <= floorP) continue;
+            if (pw > PW[k - 1] && pw >= PW[k + 1]) pb[npk++] = k;
+          }
+          if (npk === 0) {
+            var bestK = kb, bestV = -1;
+            for (k = kb; k <= kEnd; k++) { if (PW[k] > bestV) { bestV = PW[k]; bestK = k; } }
+            pb[npk++] = bestK;
+          }
+        }
+        for (q = 0; q < npk; q++) {
+          pk = pb[q];
+          var th = 0;
+          if (!fresh && pk >= rstK) {
+            var phN = Math.atan2(ai[pk], ar[pk]), phP = Math.atan2(pIm[pk], pRe[pk]);
+            var dlt = phN - phP - WK * pk * hopA;
+            dlt -= TWO_PI * Math.round(dlt / TWO_PI);
+            var trueFreq = WK * pk + dlt / hopA;
+            th = phP + rot[pk] + HS * trueFreq - phN;
+            th -= TWO_PI * Math.round(th / TWO_PI);
+          }
+          pc[q] = Math.cos(th); ps[q] = Math.sin(th); pt[q] = th;
+        }
+        if (npk === 0) {
+          for (k = kb; k <= kEnd; k++) { orr[k] = 0; oii[k] = 0; rot[k] = 0; }
+        } else {
+          q = 0;
+          var qc = pc[0], qs = ps[0], qt = pt[0];
+          for (k = kb; k <= kEnd; k++) {
+            while (q + 1 < npk && k > ((pb[q] + pb[q + 1]) >> 1)) { q++; qc = pc[q]; qs = ps[q]; qt = pt[q]; }
+            var v = ar[k], vi = ai[k];
+            orr[k] = v * qc - vi * qs;
+            oii[k] = v * qs + vi * qc;
+            rot[k] = qt;
+          }
+        }
+        if (kb === 0) { orr[0] = ar[0]; oii[0] = 0; rot[0] = 0; }
+        if (kEnd === H) { orr[H] = ar[H]; oii[H] = 0; rot[H] = 0; }
+        for (k = kb; k <= kEnd; k++) { pRe[k] = ar[k]; pIm[k] = ai[k]; }
+      }
+      /* 크로스오버 + 키를 올릴 때 접힐 고역 제거 */
+      var aaHz = (self.pitch > 1.0001) ? (SR0 / 2) / self.pitch * 0.96 : 1e9;
+      var aaW = 24 * SR0 / N0, hzb = SR0 / Nb;
+      for (k = kb; k <= kEnd; k++) {
+        var gg = G[k];
+        if (aaHz < 1e9) {
+          var f = k * hzb;
+          if (f >= aaHz) gg = 0;
+          else if (f > aaHz - aaW) gg *= 0.5 + 0.5 * Math.cos(Math.PI * (f - (aaHz - aaW)) / aaW);
+        }
+        for (c = 0; c < 2; c++) { B.oRe[c][k] *= gg; B.oIm[c][k] *= gg; }
+      }
+      /* 패킹 (처리 범위 밖은 0) */
+      zRe.fill(0); zIm.fill(0);
+      for (k = kb; k <= kEnd; k++) {
+        var lr = B.oRe[0][k], li = B.oIm[0][k];
+        var rr = B.oRe[1][k], ri = B.oIm[1][k];
+        if (k === 0 || k === H) { zRe[k] = lr; zIm[k] = rr; }
+        else {
+          zRe[k] = lr - ri; zIm[k] = li + rr;
+          zRe[Nb - k] = lr + ri; zIm[Nb - k] = rr - li;
+        }
+      }
+      fftB(B, zRe, zIm, true);
+      var accL = self.acc[0], accR = self.acc[1];
+      var o = DL - B.off, sc = 2 * HS / Nb;
+      for (n = 0; n < Nb; n++) {
+        var ww = WIN[n] * sc;
+        accL[o + n] += zRe[n] * ww;
+        accR[o + n] += zIm[n] * ww;
+      }
+
+    }
+
     /* ===== 한 프레임: 시간 스트레치 후 pool 에 HOP 샘플 추가 ===== */
     function stretchFrame() {
       var stretch = self.pitch / self.tempo;
       if (!(stretch > 0.05)) stretch = 1;
       if (stretch > 8) stretch = 8;
-      var Ha = HOP / stretch;                 /* 분석 홉 (소수 가능) */
+      var Ha = HOP / stretch;
       var len = self.len;
-
       if (self.loopB > 0 && self.pos >= self.loopB) {
         self.pos = (self.loopA >= 0) ? self.loopA : 0;
         self.prev = self.pos;
-        self.fresh = true;                    /* 점프 후 위상 기준 재설정 */
+        self.fresh = true;
       }
       var start = Math.round(self.pos);
       var hopA = (self.fresh || !(start - self.prevStart > 0)) ? Ha : (start - self.prevStart);
       var nch = self.ch.length;
       var srcL = self.ch[0];
       var srcR = (nch > 1) ? self.ch[1] : self.ch[0];
-      var w, x, v, k2, zr, zi, cr, ci, dr, di;
-
-      /* 1) 분석 프레임 (sqrt-hann) */
-      for (n = 0; n < N; n++) {
-        x = start + n;
-        if (x >= 0 && x < len) {
-          w = WIN[n] * tailGain(x, len);
-          zRe[n] = srcL[x] * w;
-          zIm[n] = srcR[x] * w;
-        } else {
-          zRe[n] = 0;
-          zIm[n] = 0;
-        }
-      }
-      fft(zRe, zIm, false);
-
-      /* 2) 스테레오 언패킹: Z = L + jR → X_L, X_R (위상도 함께 계산) */
-      for (k = 0; k <= HALF; k++) {
-        k2 = (k === 0) ? 0 : (N - k);
-        zr = zRe[k]; zi = zIm[k];
-        cr = zRe[k2]; ci = -zIm[k2];
-        dr = zr - cr; di = zi - ci;
-        var xlr = 0.5 * (zr + cr), xli = 0.5 * (zi + ci);
-        var xrr = 0.5 * di, xri = -0.5 * dr;
-        cRe[0][k] = xlr; cIm[0][k] = xli;
-        cRe[1][k] = xrr; cIm[1][k] = xri;
-        anaPha[0][k] = Math.atan2(xli, xlr);
-        anaPha[1][k] = Math.atan2(xri, xrr);
+      if (self.fresh) self.frameIdx = 0;
+      for (var bi = 0; bi < BANDS.length; bi++) {
+        var BB = BANDS[bi];
+        if (BB.hopMul > 1 && (self.frameIdx % BB.hopMul) !== 0) continue;
+        var rstK = (BB.resetOK && onsetNear(start + (N0 >> 1), BB.hopMul - 1)) ? Math.round(250 * BB.N / SR0) : 0;
+        bandFrame(BB, start, hopA, self.fresh, srcL, srcR, len, rstK);
       }
 
-      /* 3) 채널별 피크 위상 고정 */
-      for (c = 0; c < 2; c++) {
-        var ar = cRe[c], ai = cIm[c];
-        var ph = anaPha[c], pph = prePha[c], sa = synPha[c];
-        var orr = oRe[c], oii = oIm[c];
-        var pb = pkBin[c], pc = pkC[c], ps = pkS[c], pt = pkTh[c];
-        var npk = 0, q, pk, pw, maxPw = 0;
-
-        for (k = 0; k <= HALF; k++) {
-          pw = ar[k] * ar[k] + ai[k] * ai[k];
-          PW[k] = pw;
-          if (pw > maxPw) maxPw = pw;
-        }
-
-        if (maxPw > 1e-14) {
-          var floorP = maxPw * 1e-6;        /* −60dB 아래는 피크로 세지 않음 */
-          for (k = 1; k < HALF; k++) {
-            pw = PW[k];
-            if (pw <= floorP) continue;
-            if (pw > PW[k - 1] && pw >= PW[k + 1]) pb[npk++] = k;
-          }
-          if (npk === 0) {
-            var bestK = 0, bestV = -1;
-            for (k = 0; k <= HALF; k++) { if (PW[k] > bestV) { bestV = PW[k]; bestK = k; } }
-            pb[npk++] = bestK;
-          }
-        }
-
-        /* 피크별 위상 회전량: 피크 빈에서만 진짜 주파수를 추정해 누적 */
-        for (q = 0; q < npk; q++) {
-          pk = pb[q];
-          var th = 0;
-          if (!self.fresh) {
-            var dlt = ph[pk] - pph[pk] - WK * pk * hopA;
-            dlt -= TWO_PI * Math.round(dlt / TWO_PI);
-            var trueFreq = WK * pk + dlt / hopA;
-            th = sa[pk] + HOP * trueFreq - ph[pk];
-          } else {
-            sa[pk] = ph[pk];
-          }
-          pc[q] = Math.cos(th);
-          ps[q] = Math.sin(th);
-          pt[q] = th;
-        }
-
-        /* 영역(가장 가까운 피크)별 같은 회전 + 빈별 합성 위상 누적 */
-        if (npk === 0) {
-          for (k = 0; k <= HALF; k++) { orr[k] = 0; oii[k] = 0; sa[k] = ph[k]; }
-        } else {
-          q = 0;
-          var qc = pc[0], qs = ps[0], qt = pt[0];
-          for (k = 0; k <= HALF; k++) {
-            while (q + 1 < npk && k > ((pb[q] + pb[q + 1]) >> 1)) {
-              q++;
-              qc = pc[q];
-              qs = ps[q];
-              qt = pt[q];
-            }
-            v = ar[k];
-            var vi = ai[k];
-            orr[k] = v * qc - vi * qs;
-            oii[k] = v * qs + vi * qc;
-            var syn = ph[k] + qt;
-            sa[k] = syn - TWO_PI * Math.round(syn / TWO_PI);
-          }
-        }
-        /* DC · Nyquist 는 실수로 고정 */
-        orr[0] = ar[0]; oii[0] = 0; sa[0] = ph[0];
-        orr[HALF] = ar[HALF]; oii[HALF] = 0; sa[HALF] = ph[HALF];
-      }
-
-      /* 3-1) 키를 올리면 리샘플 때 접힐 고역을 미리 잘라 둔다 */
-      if (self.pitch > 1.0001) {
-        var kc = HALF / self.pitch * 0.96, kt = kc - 24, gg;
-        for (k = Math.max(1, Math.floor(kt)); k < HALF; k++) {
-          gg = k >= kc ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * (k - kt) / (kc - kt));
-          for (c = 0; c < 2; c++) { oRe[c][k] *= gg; oIm[c][k] *= gg; }
-        }
-        oRe[0][HALF] = 0; oRe[1][HALF] = 0;
-      }
-
-      /* 4) 합성 스펙트럼을 다시 하나의 복소 스펙트럼으로 패킹 */
-      for (k = 0; k <= HALF; k++) {
-        var lr = oRe[0][k], li = oIm[0][k];
-        var rr = oRe[1][k], ri = oIm[1][k];
-        if (k === 0 || k === HALF) {
-          zRe[k] = lr;
-          zIm[k] = rr;
-        } else {
-          zRe[k] = lr - ri;
-          zIm[k] = li + rr;
-          zRe[N - k] = lr + ri;
-          zIm[N - k] = rr - li;
-        }
-      }
-      fft(zRe, zIm, true);
-
-      /* 5) OLA (합성 창 + 0.25 스케일) → pool 로 HOP 샘플 */
       var accL = self.acc[0], accR = self.acc[1];
-      for (n = 0; n < N; n++) {
-        var ww = WIN[n] * 0.25;
-        accL[n] += zRe[n] * ww;
-        accR[n] += zIm[n] * ww;
-      }
       var pl = self.poolL, pr2 = self.poolR, base = self.poolLen;
-      for (n = 0; n < HOP; n++) {
-        pl[base + n] = accL[n];
-        pr2[base + n] = accR[n];
-      }
+      for (n = 0; n < HOP; n++) { pl[base + n] = accL[n]; pr2[base + n] = accR[n]; }
       self.poolLen = base + HOP;
-      accL.copyWithin(0, HOP);
-      accL.fill(0, N - HOP, N);
-      accR.copyWithin(0, HOP);
-      accR.fill(0, N - HOP, N);
+      if (self.skipPool > 0) { self.skipPool -= HOP; self.poolLen = base; }   /* 긴 창 지연만큼 앞부분 버림 → 원래 타이밍 유지 */
+      accL.copyWithin(0, HOP); accL.fill(0, N - HOP, N);
+      accR.copyWithin(0, HOP); accR.fill(0, N - HOP, N);
 
-      /* 6) 다음 프레임용 분석 위상 보관 */
-      for (c = 0; c < 2; c++) {
-        prePha[c].set(anaPha[c]);
-      }
-
+      self.frameIdx = (self.frameIdx || 0) + 1;
       self.prev = start;
       self.prevStart = start;
       self.pos += Ha;
@@ -3597,6 +3640,13 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
           return;
         }
         var end = n;
+        /* 원곡 길이(÷ 속도)보다 길게 번진 꼬리는 잘라 내고 살짝 페이드 */
+        var want = Math.ceil(srcAudio.length / state.tempo);
+        if (end > want) {
+          end = want;
+          var fl = Math.min(882, end);
+          for (var fi = 0; fi < fl; fi++) { var fg = (fl - fi) / fl; L[end - fl + fi] *= fg; R[end - fl + fi] *= fg; }
+        }
         while (end > 0 && Math.abs(L[end - 1]) < 1e-5 && Math.abs(R[end - 1]) < 1e-5) end--;
         loadLame().then(function (lj) {
           encodeMp3(lj, L, R, end, srcAudio.sr, function (p) {
