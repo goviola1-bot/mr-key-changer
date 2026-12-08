@@ -664,6 +664,19 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
   background:var(--card);color:var(--ink-2);padding:0}
 .modebtn svg{width:18px;height:18px}
 .modebtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.recent{border-top:1px solid var(--line);padding:10px 14px 12px}
+.recent__head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:var(--ink-2);margin-bottom:6px}
+.recent__head small{font-size:11.5px;font-weight:600;color:var(--ink-3)}
+.recent__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.recent__item{display:flex;align-items:center;gap:6px}
+.recent__open{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.recent__open:hover{border-color:var(--accent)}
+.recent__open.is-cur{border-color:var(--accent);background:var(--accent-soft)}
+.recent__name{font-size:14px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent__meta{font-size:11.5px;color:var(--ink-3)}
+.recent__del{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink-3);font-size:18px;line-height:1;cursor:pointer;padding:0}
+.recent__del:hover{color:var(--ink);border-color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -713,6 +726,10 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
           <div class="file__detail" id="fileDetail">—</div>
         </div>
         <button class="btn btn--ghost" id="changeBtn" type="button" data-i18n="change">다른 파일</button>
+      </div>
+      <div class="recent" id="recent" hidden>
+        <div class="recent__head"><span data-i18n="recentTitle">최근 파일</span><small data-i18n="recentNote">이 기기에만 저장됩니다</small></div>
+        <ul class="recent__list" id="recentList"></ul>
       </div>
     </section>
 
@@ -2028,6 +2045,9 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
       wait: 'Ожидание анализа', origWait: 'Исходная тональность: ожидание анализа' }
   };
   for (var vk in V10) { if (LANGS[vk]) { for (var vkk in V10[vk]) LANGS[vk][vkk] = V10[vk][vkk]; } }
+
+  var RECENT_I18N = {"ko": {"recentTitle": "최근 파일", "recentNote": "이 기기에만 저장됩니다", "recentDel": "목록에서 지우기", "recentErr": "저장된 파일을 열 수 없습니다. 다시 올려 주세요."}, "en": {"recentTitle": "Recent files", "recentNote": "Saved only on this device", "recentDel": "Remove from list", "recentErr": "This saved file could not be opened. Please open it again."}, "ja": {"recentTitle": "最近のファイル", "recentNote": "この端末にのみ保存されます", "recentDel": "リストから削除", "recentErr": "保存したファイルを開けませんでした。もう一度読み込んでください。"}, "zh": {"recentTitle": "最近的文件", "recentNote": "仅保存在本设备上", "recentDel": "从列表中删除", "recentErr": "无法打开已保存的文件，请重新上传。"}, "es": {"recentTitle": "Archivos recientes", "recentNote": "Se guardan solo en este dispositivo", "recentDel": "Quitar de la lista", "recentErr": "No se pudo abrir el archivo guardado. Ábrelo de nuevo."}, "pt": {"recentTitle": "Arquivos recentes", "recentNote": "Salvos apenas neste dispositivo", "recentDel": "Remover da lista", "recentErr": "Não foi possível abrir o arquivo salvo. Abra-o novamente."}, "id": {"recentTitle": "File terbaru", "recentNote": "Hanya disimpan di perangkat ini", "recentDel": "Hapus dari daftar", "recentErr": "File tersimpan tidak dapat dibuka. Silakan buka lagi."}, "fr": {"recentTitle": "Fichiers récents", "recentNote": "Enregistrés uniquement sur cet appareil", "recentDel": "Retirer de la liste", "recentErr": "Impossible d'ouvrir ce fichier enregistré. Ouvrez-le à nouveau."}, "ru": {"recentTitle": "Недавние файлы", "recentNote": "Хранятся только на этом устройстве", "recentDel": "Убрать из списка", "recentErr": "Не удалось открыть сохранённый файл. Откройте его снова."}};
+  for (var rk in RECENT_I18N) { if (LANGS[rk]) { for (var rkk in RECENT_I18N[rk]) LANGS[rk][rkk] = RECENT_I18N[rk][rkk]; } }
   /* 저작권 표시: 한국어는 한글, 다른 언어는 영문 */
   for (var cl in LANGS) { LANGS[cl].copy = cl === 'ko' ? '© 2026 김윤주 · 한국예술심리상담연구소' : '© 2026 Kim Yunjoo\nKorean Institute of Arts & Psychological Counseling'; }
 
@@ -2701,6 +2721,8 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
     }).then(function (buf) {
       if (seq !== loadSeq) throw CANCEL;
       return afterDecode(buf, info, seq);
+    }).then(function () {
+      if (seq === loadSeq && state.hasAudio) recentSave(file);
     }).catch(function (err) {
       if (!err || err === CANCEL || err.cancel) return;
       if (seq !== loadSeq) return;
@@ -3404,6 +3426,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
   function applyStatic() {
+    if (recentDB) recentPaint();
     var root = document.documentElement;
     root.lang = LANG;
     root.classList.toggle('solf', !!T.notes);
@@ -3625,6 +3648,93 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
   }
 
 
+
+  /* =========================================================
+     최근 파일 — 기기 안(IndexedDB)에만 저장, 최대 10개
+     ========================================================= */
+  var RECENT_MAX = 10, RECENT_BYTES = 300 * 1024 * 1024;
+  var recentDB = null, recentCur = '';
+  function recentOpen() {
+    if (recentDB) return Promise.resolve(recentDB);
+    return new Promise(function (res, rej) {
+      try {
+        var rq = indexedDB.open('tovkey-recent', 1);
+        rq.onupgradeneeded = function () { rq.result.createObjectStore('files', { keyPath: 'id' }); };
+        rq.onsuccess = function () { recentDB = rq.result; res(recentDB); };
+        rq.onerror = function () { rej(rq.error); };
+      } catch (e) { rej(e); }
+    });
+  }
+  function recentTx(mode, fn) {
+    return recentOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('files', mode), st = tx.objectStore('files'), out;
+        out = fn(st);
+        tx.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); };
+        tx.onerror = tx.onabort = function () { rej(tx.error); };
+      });
+    });
+  }
+  function recentAll() {
+    return recentTx('readonly', function (st) { return st.getAll(); }).then(function (a) {
+      a = a || []; a.sort(function (x, y) { return y.used - x.used; }); return a;
+    });
+  }
+  function recentId(name, size) { return name + '|' + size; }
+  function recentSave(file) {
+    if (!file || !file.size) return;
+    var id = recentId(file.name || 'MR', file.size);
+    recentCur = id;
+    recentAll().then(function (all) {
+      var old = null, i;
+      for (i = 0; i < all.length; i++) if (all[i].id === id) old = all[i];
+      if (old) return recentTx('readwrite', function (st) { old.used = Date.now(); st.put(old); });
+      var keep = [], total = file.size, drop = [];
+      for (i = 0; i < all.length; i++) {
+        if (keep.length < RECENT_MAX - 1 && total + all[i].size <= RECENT_BYTES) { keep.push(all[i]); total += all[i].size; }
+        else drop.push(all[i].id);
+      }
+      return recentTx('readwrite', function (st) {
+        drop.forEach(function (d) { st.delete(d); });
+        st.put({ id: id, name: file.name || 'MR', size: file.size, type: file.type || '', used: Date.now(), blob: file });
+      });
+    }).then(recentPaint, function () {});
+  }
+  function recentFmt(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function recentDate(t) {
+    var d = new Date(t);
+    try { return d.toLocaleDateString(document.documentElement.lang || undefined, { month: 'short', day: 'numeric' }); } catch (e) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+  }
+  function recentPaint() {
+    var box = $('recent'), ul = $('recentList');
+    if (!box) return;
+    recentAll().then(function (all) {
+      ul.innerHTML = '';
+      all.forEach(function (it) {
+        var li = document.createElement('li'); li.className = 'recent__item';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'recent__open' + (it.id === recentCur ? ' is-cur' : '');
+        var n = document.createElement('span'); n.className = 'recent__name'; n.textContent = it.name;
+        var m = document.createElement('span'); m.className = 'recent__meta'; m.textContent = recentDate(it.used) + ' · ' + recentFmt(it.size);
+        b.appendChild(n); b.appendChild(m);
+        b.addEventListener('click', function () { recentLoad(it.id); });
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'recent__del'; x.textContent = '×';
+        x.setAttribute('aria-label', (T.recentDel || 'Remove') + ' · ' + it.name);
+        x.addEventListener('click', function () {
+          recentTx('readwrite', function (st) { st.delete(it.id); }).then(recentPaint, function () {});
+        });
+        li.appendChild(b); li.appendChild(x); ul.appendChild(li);
+      });
+      box.hidden = all.length === 0;
+    }, function () { box.hidden = true; });
+  }
+  function recentLoad(id) {
+    recentTx('readonly', function (st) { return st.get(id); }).then(function (it) {
+      if (!it || !it.blob) throw new Error('none');
+      var f = it.blob;
+      if (!f.name) { try { f = new File([it.blob], it.name, { type: it.type }); } catch (e) { f.name = it.name; } }
+      handleFile(f);
+    }).catch(function () { toast(T.recentErr || 'Error'); });
+  }
   /* =========================================================
      밝은 화면(기본) / 어두운 화면
      ========================================================= */
@@ -3656,6 +3766,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
   buildLangSelect();
   buildThemes();
   buildMode();
+  recentPaint();
   $('saveBtn').addEventListener('click', exportMR);
   applyStatic();
   restore();
