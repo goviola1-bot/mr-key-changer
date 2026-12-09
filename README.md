@@ -4,7 +4,7 @@
 
 Free Music Key Changer · 무료 MR 조옮김 프로그램
 
-**앱 주소: https://goviola1-bot.github.io/mr-key-changer/**
+**앱 주소: https://tovkey.com/**
 
 MR을 원하는 조성으로 바로 바꿔 재생하고 저장하는 무료 웹앱입니다.
 
@@ -18,7 +18,7 @@ MR을 원하는 조성으로 바로 바꿔 재생하고 저장하는 무료 웹�
 - 9개 언어: 한국어 · English · 日本語 · 中文 · Español · Português · Bahasa Indonesia · Français · Русский
 - 5가지 색상 테마, 휴대폰·PC 모두 사용, 홈 화면에 앱으로 설치 가능
 
-홍보 이미지: https://goviola1-bot.github.io/mr-key-changer/promo/
+홍보 이미지: https://tovkey.com/promo/
 
 ---
 
