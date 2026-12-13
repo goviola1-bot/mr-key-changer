@@ -29,8 +29,8 @@ Available in 9 languages.
 
 ---
 
-만든 이: 김윤주 (Kim Yunjoo), 한국예술심리상담연구소 (Korean Institute of Arts & Psychological Counseling)
+만든 이: 토브오카리나 (Tov Ocarina) · 문의: tovkeyapp@gmail.com
 
 MP3 저장에는 LAME MP3 인코더(lamejs, LGPL)를 별도 파일(vendor/lame.min.js)로 사용합니다. https://lame.sourceforge.io/
 
-© 2026 김윤주 (Kim Yunjoo), 한국예술심리상담연구소 (Korean Institute of Arts & Psychological Counseling). All rights reserved. 자세한 내용은 LICENSE 파일을 참고하세요.
+© 2026 토브오카리나 (Tov Ocarina). All rights reserved. 자세한 내용은 LICENSE 파일을 참고하세요.
