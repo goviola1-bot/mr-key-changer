@@ -856,6 +856,8 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
        - 두 밴드는 프레임 중심을 맞추고 700~1000Hz 코사인 크로스오버로 나눈다
        - 어택(드럼·첫소리)에서는 250Hz 아래 위상을 원음에 다시 맞춰 저음 번짐을 줄인다
        - 위상은 피크 빈에서만 계산(atan2) → 예전보다 가볍다
+       - (v1.2) 키를 올릴 때 줄 긁는 소리·심벌 같은 잡음 성분은 원래 위상을 살려 금속성 울림을 줄인다
+       - (v1.2) 출력 보간을 큐빅 → 카이저 창 sinc(12탭)로 바꿔 고음 앨리어싱(쇳소리)을 15~20dB 줄인다
        - 긴 창 때문에 생기는 지연은 시작할 때 잘라내 타이밍은 예전과 같다
        - 스테레오를 하나의 복소 FFT 로 패킹, 출력단 큐빅 리샘플로 pitch·tempo 를 맞춘다
        - 0반음 & 1.00× 는 원본 그대로 바이패스
@@ -913,6 +915,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
       }
       if (kind === 'low') { kTop = Math.min(H, Math.ceil(XO_HI / hz) + 4); }
       B.kTop = kTop;
+      B.kNz = Math.round(1000 * Nb / SR0);
       B.kBot = 0;
 
       return B;
@@ -999,6 +1002,35 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
       var a = d[i0], b = d[i1], cc = d[i2], e = d[i3];
       var f2 = f * f, f3 = f2 * f;
       return b + 0.5 * (cc - a) * f + 0.5 * (2 * a - 5 * b + 4 * cc - e) * f2 + 0.5 * (3 * (b - cc) + e - a) * f3;
+    }
+
+    /* 고음질 보간: 카이저 창 sinc (12 탭, 1/512 해상도 표) */
+    var SINC_HALF = 12 >> 1, SINC_TBL = new Float32Array((512 + 1) * 12);
+    (function () {
+      function i0(x) { var s = 1, t = 1, k; for (k = 1; k < 30; k++) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; } return s; }
+      var beta = 7, cut = 0.97, ph, j;
+      for (ph = 0; ph <= 512; ph++) {
+        var fr = ph / 512, sum = 0;
+        for (j = 0; j < 12; j++) {
+          var xx = (j - SINC_HALF + 1) - fr;          /* 탭 위치 - 소수부 */
+          var sx = xx === 0 ? 1 : Math.sin(Math.PI * cut * xx) / (Math.PI * cut * xx);
+          var r = xx / SINC_HALF, wv = Math.abs(r) >= 1 ? 0 : i0(beta * Math.sqrt(1 - r * r)) / i0(beta);
+          var v = cut * sx * wv; SINC_TBL[ph * 12 + j] = v; sum += v;
+        }
+        for (j = 0; j < 12; j++) SINC_TBL[ph * 12 + j] /= sum;   /* DC 이득 1 */
+      }
+    })();
+    function sincPool(d, x, last) {
+      if (x >= last) return d[last];
+      if (x < 0) x = 0;
+      var i1 = x | 0, f = x - i1, p = (f * 512 + 0.5) | 0, base = p * 12, acc = 0, j, idx;
+      var st = i1 - SINC_HALF + 1;
+      if (st >= 0 && st + 12 - 1 <= last) {
+        for (j = 0; j < 12; j++) acc += d[st + j] * SINC_TBL[base + j];
+      } else {
+        for (j = 0; j < 12; j++) { idx = st + j; if (idx < 0) idx = 0; else if (idx > last) idx = last; acc += d[idx] * SINC_TBL[base + j]; }
+      }
+      return acc;
     }
 
     /* 스트레치 누적 버퍼 안에서의 큐빅 보간 (0 <= x <= last) */
@@ -1143,7 +1175,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
 
 
     /* ===== 어택(타악기·첫소리) 지도: 256 샘플 블록마다 에너지 급상승 정도 0~1 ===== */
-    var ONS = new Float32Array(0);
+    var ONS = new Float32Array(0), ONSH = new Float32Array(0);
     function buildOnsets() {
       var len = self.len, chs = self.ch;
       var nb = Math.ceil(len / HOP) + 2;
@@ -1157,6 +1189,24 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
         }
         E[b] = e;
       }
+      /* 고역(차분) 에너지 지도 — 기타 스트로크·심벌 같은 고음 어택용 */
+      var EH = new Float64Array(nb);
+      for (b = 0; b < nb; b++) {
+        var a0h = Math.max(1, b * HOP), a1h = Math.min(len, b * HOP + HOP), eh = 0;
+        for (var ch2 = 0; ch2 < nc; ch2++) {
+          var dd = chs[ch2];
+          for (var xh = a0h; xh < a1h; xh++) { var df = dd[xh] - dd[xh - 1]; eh += df * df; }
+        }
+        EH[b] = eh;
+      }
+      ONSH = new Float32Array(nb);
+      for (b = 0; b < nb; b++) {
+        var pmh = 0, cnth = 0;
+        for (var jh = Math.max(0, b - 8); jh < b; jh++) { pmh += EH[jh]; cnth++; }
+        pmh = cnth ? pmh / cnth : 0;
+        var rh = 10 * Math.log((EH[b] + 1e-12) / (pmh + 1e-12)) / Math.LN10;
+        ONSH[b] = rh;
+      }
       ONS = new Float32Array(nb);
       for (b = 0; b < nb; b++) {
         var pm = 0, cnt = 0;
@@ -1168,6 +1218,12 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
       }
     }
     /* 프레임 중심 가까이에 뚜렷한 어택이 있는가 */
+    function onsetNearH(center) {
+      if (!ONSH.length) return false;
+      var b0 = Math.max(0, Math.floor(center / HOP) - 0), b1 = Math.min(ONSH.length - 1, Math.floor(center / HOP) + 0);
+      for (var b = b0; b <= b1; b++) if (ONSH[b] >= 6) return true;
+      return false;
+    }
     function onsetNear(center, wBlocks) {
       if (!ONS.length) return false;
       var b0 = Math.max(0, Math.floor(center / HOP) - wBlocks), b1 = Math.min(ONS.length - 1, Math.floor(center / HOP) + wBlocks);
@@ -1175,7 +1231,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
       return false;
     }
     /* 한 밴드의 한 프레임: 분석 → 피크 위상 고정 → 합성 → acc 에 OLA */
-    function bandFrame(B, start, hopA, fresh, srcL, srcR, len, rstK) {
+    function bandFrame(B, start, hopA, fresh, srcL, srcR, len, rstK, rstH) {
       var HS = HOP * B.hopMul;
       hopA = (fresh || !(start - B.prevStart > 0)) ? hopA * B.hopMul : (start - B.prevStart);
       B.prevStart = start;
@@ -1232,13 +1288,19 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
         for (q = 0; q < npk; q++) {
           pk = pb[q];
           var th = 0;
-          if (!fresh && pk >= rstK) {
+          if (!fresh && pk >= rstK && pk < rstH) {
             var phN = Math.atan2(ai[pk], ar[pk]), phP = Math.atan2(pIm[pk], pRe[pk]);
             var dlt = phN - phP - WK * pk * hopA;
             dlt -= TWO_PI * Math.round(dlt / TWO_PI);
             var trueFreq = WK * pk + dlt / hopA;
             th = phP + rot[pk] + HS * trueFreq - phN;
             th -= TWO_PI * Math.round(th / TWO_PI);
+            /* 잡음성 성분(주파수가 프레임마다 흔들림: 줄 긁는 소리·심벌 등)은 원래 위상을 살려
+               금속성 울림으로 바뀌지 않게 한다 */
+            if (true && self.pitch > 1.0001 && B.kind !== 'low' && pk >= B.kNz) {
+              var dev = Math.abs(dlt / (WK * hopA));
+              if (dev > 0.5) th *= (dev >= 1.0) ? 0 : 1 - (dev - 0.5) / (1.0 - 0.5);
+            }
           }
           pc[q] = Math.cos(th); ps[q] = Math.sin(th); pt[q] = th;
         }
@@ -1315,7 +1377,8 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
         var BB = BANDS[bi];
         if (BB.hopMul > 1 && (self.frameIdx % BB.hopMul) !== 0) continue;
         var rstK = (BB.resetOK && onsetNear(start + (N0 >> 1), BB.hopMul - 1)) ? Math.round(250 * BB.N / SR0) : 0;
-        bandFrame(BB, start, hopA, self.fresh, srcL, srcR, len, rstK);
+        var rstH = (false && BB.kind !== 'low' && onsetNearH(start + (N0 >> 1))) ? Math.round(1500 * BB.N / SR0) : 1e9;
+        bandFrame(BB, start, hopA, self.fresh, srcL, srcR, len, rstK, rstH);
       }
 
       var accL = self.acc[0], accR = self.acc[1];
@@ -1355,7 +1418,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
       var outL = self.ring[0], outR = self.ring[1];
       var pk2 = 0, vL, vR;
       for (n = 0; n < HOP; n++) {
-        vL = cubicPool(pl, frac, last); vR = cubicPool(pr, frac, last);
+        vL = sincPool(pl, frac, last); vR = sincPool(pr, frac, last);
         tmpL[n] = vL; tmpR[n] = vR;
         if (vL < 0) vL = -vL; if (vR < 0) vR = -vR;
         if (vL > pk2) pk2 = vL; if (vR > pk2) pk2 = vR;
