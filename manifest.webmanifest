@@ -1,7 +1,8 @@
 {
+  "id": "/",
   "name": "TovKey 토브키",
-  "short_name": "토브키",
-  "description": "TovKey 토브키 — Free Music Key Changer · 무료 MR 조옮김 프로그램. Your Music. Your Key. 나의 음악, 나에게 맞는 조성.",
+  "short_name": "TovKey",
+  "description": "TovKey 토브키 - Free Music Key Changer · 무료 MR 조옮김 프로그램. Your Music. Your Key. 나의 음악, 나에게 맞는 조성.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
