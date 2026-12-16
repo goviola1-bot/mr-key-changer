@@ -3668,26 +3668,145 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
     step();
   }
 
+  /* MP3 인코더를 별도 일꾼(Worker)에서 돌린다 → 키 변환 계산과 동시에 진행 */
+  var LW_SRC = "var enc=null,parts=[];self.onmessage=function(e){var d=e.data;try{" +
+    "if(d.cmd==='ping'){self.postMessage({cmd:(typeof lamejs==='function'&&lamejs.Mp3Encoder)?'ready':'bad'});return;}" +
+    "if(d.cmd==='init'){enc=new lamejs.Mp3Encoder(2,d.sr,320);parts=[];return;}" +
+    "if(d.cmd==='enc'){var o=enc.encodeBuffer(d.l,d.r);if(o.length)parts.push(new Uint8Array(o));self.postMessage({cmd:'did',n:d.l.length});return;}" +
+    "if(d.cmd==='flush'){var f=enc.flush();if(f.length)parts.push(new Uint8Array(f));self.postMessage({cmd:'blob',blob:new Blob(parts,{type:'audio/mpeg'})});parts=[];}" +
+    "}catch(err){self.postMessage({cmd:'err'});}};";
+  function makeLameWorker() {
+    if (typeof Worker === 'undefined' || typeof fetch === 'undefined') return Promise.reject(new Error('no worker'));
+    return fetch('vendor/lame.min.js').then(function (r) {
+      if (!r.ok) throw new Error('lame fetch');
+      return r.text();
+    }).then(function (src) {
+      var url = URL.createObjectURL(new Blob([src, '\n', LW_SRC], { type: 'text/javascript' }));
+      var w = new Worker(url);
+      return new Promise(function (res, rej) {
+        var t = setTimeout(function () { try { w.terminate(); } catch (e) {} rej(new Error('worker timeout')); }, 5000);
+        w.onmessage = function (e) {
+          clearTimeout(t);
+          w.onmessage = null;
+          if (e.data && e.data.cmd === 'ready') res(w);
+          else { try { w.terminate(); } catch (e2) {} rej(new Error('worker bad')); }
+        };
+        w.onerror = function () { clearTimeout(t); try { w.terminate(); } catch (e) {} rej(new Error('worker error')); };
+        w.postMessage({ cmd: 'ping' });
+      });
+    });
+  }
+
   function exportMR() {
     if (!srcAudio || exporting || !state.hasAudio) return;
     exporting = true;
     paintPlay();
     var txt = $('saveTxt');
-    var core = new MRCore(srcAudio.sr, function () {});
+    var sr = srcAudio.sr;
+    var core = new MRCore(sr, function () {});
     core.handle({ type: 'load', channels: srcAudio.chans, length: srcAudio.length });
     core.handle({ type: 'params', pitch: pitchRatio(), tempo: state.tempo });
     core.handle({ type: 'play' });
-    var est = Math.ceil(srcAudio.length / state.tempo) + 16384;
+    var want = Math.ceil(srcAudio.length / state.tempo);
+    var est = want + 16384;
     var cap = est + 65536;
     var L = new Float32Array(cap), R = new Float32Array(cap);
     var BL = 4096, bl = new Float32Array(BL), br = new Float32Array(BL), n = 0;
+    var FADE = 882, CH = 1152 * 20;
+    var wk = null, wkState = 'wait', sent = 0, encoded = 0, lastLoud = -1, finished = false;
+    var fname = safeName(state.fileName) + '_' + keyFileTag() + '.mp3';
+
     function done(ok) {
+      if (finished) return;
+      finished = true;
       exporting = false;
+      if (wk) { try { wk.terminate(); } catch (e) {} wk = null; }
       txt.textContent = T.save;
       paintPlay();
       if (!ok) toast(T.saveFail);
     }
+    function deliver(blob) {
+      claudeDownloads().then(function (dl) {
+        if (dl) {
+          /* Claude 안(아티팩트 창)에서는 Claude 저장 기능으로 */
+          return dl.save({ filename: fname, data: blob }).then(function () {
+            toast(T.saved); done(true);
+          }, function (err) {
+            if (err && err.code === 'declined') done(true);
+            else done(false);
+          });
+        }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+        toast(T.saved);
+        done(true);
+      });
+    }
+    function showProgress() {
+      var p = Math.min(1, n / est) * 0.75 + Math.min(1, encoded / est) * 0.25;
+      txt.textContent = T.saving(Math.min(99, Math.round(p * 100)));
+    }
+    function to16(src, off, len) {
+      var d = new Int16Array(len);
+      for (var k = 0; k < len; k++) {
+        var x = src[off + k];
+        x = x < -1 ? -1 : (x > 1 ? 1 : x);
+        d[k] = x < 0 ? x * 32768 : x * 32767;
+      }
+      return d;
+    }
+    function sendTo(upto) {
+      while (wk && upto - sent > 0) {
+        var len = Math.min(CH, upto - sent);
+        var l16 = to16(L, sent, len), r16 = to16(R, sent, len);
+        wk.postMessage({ cmd: 'enc', l: l16, r: r16 }, [l16.buffer, r16.buffer]);
+        sent += len;
+      }
+    }
+    /* 일꾼이 안 되면(오래된 브라우저 등) 예전처럼 차례로 인코딩 */
+    function fallback(end) {
+      if (wk) { try { wk.terminate(); } catch (e) {} wk = null; }
+      wkState = 'off';
+      loadLame().then(function (lj) {
+        encodeMp3(lj, L, R, end, sr, function (p) {
+          txt.textContent = T.saving(75 + Math.round(p * 24));
+        }, deliver, function () { done(false); });
+      }, function () { done(false); });
+    }
+    var finalEnd = -1;
+    function finishEncode() {
+      if (finalEnd < 0 || finished) return;
+      if (wkState === 'wait') return;              /* 일꾼 준비를 기다리는 중 */
+      if (wkState !== 'on') { fallback(finalEnd); return; }
+      sendTo(finalEnd);
+      wk.postMessage({ cmd: 'flush' });
+    }
+    makeLameWorker().then(function (w) {
+      if (finished) { try { w.terminate(); } catch (e) {} return; }
+      wk = w;
+      wkState = 'on';
+      wk.onmessage = function (e) {
+        var d = e.data || {};
+        if (d.cmd === 'did') { encoded += d.n; if (finalEnd >= 0) showProgress(); }
+        else if (d.cmd === 'blob') { var bb = d.blob; try { wk.terminate(); } catch (e2) {} wk = null; deliver(bb); }
+        else if (d.cmd === 'err') { if (finalEnd >= 0) fallback(finalEnd); else { try { wk.terminate(); } catch (e3) {} wk = null; wkState = 'off'; } }
+      };
+      wk.onerror = function () { try { wk.postMessage({ cmd: 'noop' }); } catch (e) {} if (finalEnd >= 0) fallback(finalEnd); else { wk = null; wkState = 'off'; } };
+      wk.postMessage({ cmd: 'init', sr: sr });
+      finishEncode();
+    }, function () {
+      wkState = 'off';
+      finishEncode();
+    });
+
     function step() {
+      if (finished) return;
       try {
         var t0 = Date.now();
         while (core.playing && n < cap && Date.now() - t0 < 40) {
@@ -3695,50 +3814,30 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
           var take = Math.min(BL, cap - n);
           L.set(bl.subarray(0, take), n);
           R.set(br.subarray(0, take), n);
+          for (var q = take - 1; q >= 0; q--) {
+            if (Math.abs(bl[q]) >= 1e-5 || Math.abs(br[q]) >= 1e-5) { if (n + q > lastLoud) lastLoud = n + q; break; }
+          }
           n += take;
         }
+        /* 끝부분(페이드·무음 정리)이 정해지지 않은 앞쪽만 미리 보낸다 */
+        if (wkState === 'on') sendTo(Math.min(lastLoud + 1, want - FADE));
         if (core.playing && n < cap) {
-          txt.textContent = T.saving(Math.min(60, Math.round(n / est * 60)));
+          showProgress();
           setTimeout(step, 0);
           return;
         }
         var end = n;
         /* 원곡 길이(÷ 속도)보다 길게 번진 꼬리는 잘라 내고 살짝 페이드 */
-        var want = Math.ceil(srcAudio.length / state.tempo);
         if (end > want) {
           end = want;
-          var fl = Math.min(882, end);
+          var fl = Math.min(FADE, end);
           for (var fi = 0; fi < fl; fi++) { var fg = (fl - fi) / fl; L[end - fl + fi] *= fg; R[end - fl + fi] *= fg; }
         }
         while (end > 0 && Math.abs(L[end - 1]) < 1e-5 && Math.abs(R[end - 1]) < 1e-5) end--;
-        loadLame().then(function (lj) {
-          encodeMp3(lj, L, R, end, srcAudio.sr, function (p) {
-            txt.textContent = T.saving(60 + Math.round(p * 39));
-          }, function (blob) {
-            var fname = safeName(state.fileName) + '_' + keyFileTag() + '.mp3';
-            claudeDownloads().then(function (dl) {
-              if (dl) {
-                /* Claude 안(아티팩트 창)에서는 Claude 저장 기능으로 */
-                return dl.save({ filename: fname, data: blob }).then(function () {
-                  toast(T.saved); done(true);
-                }, function (err) {
-                  if (err && err.code === 'declined') done(true);
-                  else done(false);
-                });
-              }
-              var url = URL.createObjectURL(blob);
-              var a = document.createElement('a');
-              a.href = url;
-              a.download = fname;
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-              setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
-              toast(T.saved);
-              done(true);
-            });
-          }, function () { done(false); });
-        }, function () { done(false); });
+        if (end < sent) end = sent;
+        finalEnd = end;
+        showProgress();
+        finishEncode();
       } catch (e) {
         done(false);
       }
