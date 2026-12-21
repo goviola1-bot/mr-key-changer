@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.tovkey.app",
+    "sha256_cert_fingerprints": ["5B:7D:37:44:45:FF:FA:FD:B1:22:05:37:B6:71:F6:D0:AF:4D:BF:48:1B:E1:70:97:DD:6B:EF:B3:3A:3F:03:3B"]
+  }
+}]
