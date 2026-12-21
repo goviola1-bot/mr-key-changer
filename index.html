@@ -10,6 +10,7 @@
 <link rel="icon" href="icons/icon-192.png" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
+<script>try{var f=localStorage.getItem("mrkc.fs");document.documentElement.setAttribute("data-fs",f==="1"||f==="3"?f:"2")}catch(e){document.documentElement.setAttribute("data-fs","2")}</script>
 <style>
 :root{
   color-scheme: light;
@@ -678,6 +679,41 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
 .recent__del{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink-3);font-size:18px;line-height:1;cursor:pointer;padding:0}
 .recent__del:hover{color:var(--ink);border-color:var(--ink-3)}
 
+/* ===== 50~60대 사용자 의견 반영: 글자 크기 · 진한 안내글 · 큰 버튼 ===== */
+html[data-fs="2"] body{zoom:1.12}
+html[data-fs="3"] body{zoom:1.25}
+.fsz{display:flex;align-items:flex-end;gap:2px;padding:2px;border-radius:12px;background:var(--track)}
+.fsz__btn{min-width:34px;height:34px;padding:0 4px;border:0;border-radius:10px;background:transparent;color:var(--ink-2);font-weight:800;line-height:1}
+.fsz__btn[data-fs="1"]{font-size:13px}
+.fsz__btn[data-fs="2"]{font-size:16px}
+.fsz__btn[data-fs="3"]{font-size:20px}
+.fsz__btn.is-on{background:var(--card);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.fsz__btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ins__hint,.hint,.an__sub,.savehint,.recent__meta,.drop__sub,.file__detail,.recent__head small{color:var(--ink-2)}
+.tile__shift{color:var(--ink-2);font-weight:650}
+.ghost{min-height:42px;min-width:46px;padding:8px 14px;font-size:15px}
+.stepbtn{width:38px;height:38px}
+.recent__del{width:40px;height:40px}
+.player__bottom{flex-wrap:wrap;row-gap:6px}
+.loopinfo{flex:1 1 150px}
+.loophint{margin:6px 2px 0;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.loophint b{color:var(--accent);font-weight:800}
+.updown{margin:8px 2px 0;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.keys__foot{flex-direction:column;align-items:stretch;gap:4px}
+.keys__foot .linkbtn{align-self:flex-end}
+.updown{margin-top:2px}
+.tile__shift{font-size:13px}
+@media (max-width:359px){ .ghost{padding:6px 10px;min-width:40px} }
+
+/* ===== 카톡·페이스북·밴드 등 앱 안 브라우저 안내 ===== */
+.iab{margin:0 2px 11px;padding:12px 14px;border-radius:16px;background:#fff6df;border:1.5px solid #e3b23c;color:#3a2a05}
+html.dark .iab{background:#2e2716;border-color:#a8822a;color:#f4e6c3}
+.iab__t{margin:0 0 4px;font-size:15px;font-weight:800}
+.iab__b{margin:0;font-size:14px;line-height:1.55}
+.iab__row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.iab__go{border:0;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-ink)}
+.iab__x{border:1px solid currentColor;border-radius:12px;padding:9px 14px;font-size:14px;font-weight:700;background:transparent;color:inherit;opacity:.8}
+
 .speed__lbl{font-size:13px;font-weight:800;color:var(--accent);padding:0 4px 0 6px;white-space:nowrap}
 </style>
 </head>
@@ -694,6 +730,11 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
       <div class="themes" id="themes" role="group" aria-label="Color"></div>
       <button class="modebtn" id="modeBtn" type="button" aria-label="Dark mode" aria-pressed="false"></button>
       <select class="lang" id="langSel" aria-label="Language"></select>
+      <div class="fsz" id="fszBox" role="group" data-i18n-aria="fsLbl" aria-label="글자 크기">
+        <button class="fsz__btn" type="button" data-fs="1">가</button>
+        <button class="fsz__btn" type="button" data-fs="2">가</button>
+        <button class="fsz__btn" type="button" data-fs="3">가</button>
+      </div>
     </div>
   </header>
 
@@ -702,6 +743,15 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
     <li><b>2</b><span data-i18n="g2">악기·조성 선택</span></li>
     <li><b>3</b><span data-i18n="g3">재생·저장</span></li>
   </ol>
+
+  <div class="iab" id="iabBox" role="alert" hidden>
+    <p class="iab__t" id="iabT"></p>
+    <p class="iab__b" id="iabB"></p>
+    <div class="iab__row">
+      <button class="iab__go" id="iabGo" type="button"></button>
+      <button class="iab__x" id="iabX" type="button"></button>
+    </div>
+  </div>
 
   <main class="main">
     <section class="card file is-empty" id="fileCard">
@@ -777,6 +827,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
         </div>
         <div class="tiles" id="tiles"></div>
         <div class="keys__foot">
+          <span class="updown" data-i18n="upDown">↑ 높게 · ↓ 낮게 (숫자 = 반음)</span>
           <button class="linkbtn" id="resetKey" type="button" data-i18n="reset">원곡 키로 되돌리기</button>
         </div>
       </section>
@@ -822,6 +873,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
             <button class="ghost" id="loopClear" type="button" data-i18n="clear" data-i18n-aria="clearAria" aria-label="구간 반복 해제" disabled>해제</button>
           </div>
         </div>
+        <p class="loophint" id="loopHint" data-i18n-html="loopHint">구간 반복: 시작할 곳에서 <b>A</b>, 끝낼 곳에서 <b>B</b>를 누르세요.</p>
         <button class="savebtn" id="saveBtn" type="button" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
           <span id="saveTxt" data-i18n="save">조옮김 MR 저장 (MP3)</span>
@@ -2158,6 +2210,42 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
   var RECENT_I18N = {"ko": {"recentTitle": "최근 파일", "recentNote": "이 기기에만 저장됩니다", "recentDel": "목록에서 지우기", "recentErr": "저장된 파일을 열 수 없습니다. 다시 올려 주세요."}, "en": {"recentTitle": "Recent files", "recentNote": "Saved only on this device", "recentDel": "Remove from list", "recentErr": "This saved file could not be opened. Please open it again."}, "ja": {"recentTitle": "最近のファイル", "recentNote": "この端末にのみ保存されます", "recentDel": "リストから削除", "recentErr": "保存したファイルを開けませんでした。もう一度読み込んでください。"}, "zh": {"recentTitle": "最近的文件", "recentNote": "仅保存在本设备上", "recentDel": "从列表中删除", "recentErr": "无法打开已保存的文件，请重新上传。"}, "es": {"recentTitle": "Archivos recientes", "recentNote": "Se guardan solo en este dispositivo", "recentDel": "Quitar de la lista", "recentErr": "No se pudo abrir el archivo guardado. Ábrelo de nuevo."}, "pt": {"recentTitle": "Arquivos recentes", "recentNote": "Salvos apenas neste dispositivo", "recentDel": "Remover da lista", "recentErr": "Não foi possível abrir o arquivo salvo. Abra-o novamente."}, "id": {"recentTitle": "File terbaru", "recentNote": "Hanya disimpan di perangkat ini", "recentDel": "Hapus dari daftar", "recentErr": "File tersimpan tidak dapat dibuka. Silakan buka lagi."}, "fr": {"recentTitle": "Fichiers récents", "recentNote": "Enregistrés uniquement sur cet appareil", "recentDel": "Retirer de la liste", "recentErr": "Impossible d'ouvrir ce fichier enregistré. Ouvrez-le à nouveau."}, "ru": {"recentTitle": "Недавние файлы", "recentNote": "Хранятся только на этом устройстве", "recentDel": "Убрать из списка", "recentErr": "Не удалось открыть сохранённый файл. Откройте его снова."}};
   for (var sk in {"ko": "속도", "en": "Speed", "ja": "速度", "zh": "速度", "es": "Velocidad", "pt": "Velocidade", "id": "Kecepatan", "fr": "Vitesse", "ru": "Скорость"}) (function(k,v){ if (LANGS[k]) LANGS[k].speedLbl = v; })(sk, {"ko": "속도", "en": "Speed", "ja": "速度", "zh": "速度", "es": "Velocidad", "pt": "Velocidade", "id": "Kecepatan", "fr": "Vitesse", "ru": "Скорость"}[sk]);
   for (var rk in RECENT_I18N) { if (LANGS[rk]) { for (var rkk in RECENT_I18N[rk]) LANGS[rk][rkk] = RECENT_I18N[rk][rkk]; } }
+
+  /* 사용자 의견 반영 문구 (글자 크기 · 구간 반복 · 높게/낮게) */
+  var UX_I18N = {
+    ko: { fsLbl: '글자 크기', fsNames: ['보통', '크게', '아주 크게'], fsToast: '글자 크기', fsGlyph: '가',
+      loopHint: '구간 반복: 시작할 곳에서 <b>A</b>, 끝낼 곳에서 <b>B</b>를 누르세요.', upDown: '↑ 높게 · ↓ 낮게 (숫자 = 반음)' },
+    en: { fsLbl: 'Text size', fsNames: ['Normal', 'Large', 'Extra large'], fsToast: 'Text size', fsGlyph: 'A',
+      loopHint: 'Loop: tap <b>A</b> where the loop should start and <b>B</b> where it should end.', upDown: '↑ higher · ↓ lower (number = semitones)' },
+    ja: { fsLbl: '文字サイズ', fsNames: ['標準', '大きく', 'とても大きく'], fsToast: '文字サイズ', fsGlyph: 'あ',
+      loopHint: '区間リピート：始めたい所で <b>A</b>、終えたい所で <b>B</b> を押してください。', upDown: '↑ 高く · ↓ 低く（数字＝半音）' },
+    zh: { fsLbl: '字体大小', fsNames: ['标准', '大', '特大'], fsToast: '字体大小', fsGlyph: '字',
+      loopHint: '段落循环：在开始处按 <b>A</b>，在结束处按 <b>B</b>。', upDown: '↑ 升高 · ↓ 降低（数字＝半音）' },
+    es: { fsLbl: 'Tamaño de texto', fsNames: ['Normal', 'Grande', 'Muy grande'], fsToast: 'Tamaño de texto', fsGlyph: 'A',
+      loopHint: 'Repetición: toca <b>A</b> donde debe empezar y <b>B</b> donde debe terminar.', upDown: '↑ más agudo · ↓ más grave (número = semitonos)' },
+    pt: { fsLbl: 'Tamanho do texto', fsNames: ['Normal', 'Grande', 'Muito grande'], fsToast: 'Tamanho do texto', fsGlyph: 'A',
+      loopHint: 'Repetição: toque em <b>A</b> onde deve começar e em <b>B</b> onde deve terminar.', upDown: '↑ mais agudo · ↓ mais grave (número = semitons)' },
+    id: { fsLbl: 'Ukuran teks', fsNames: ['Normal', 'Besar', 'Sangat besar'], fsToast: 'Ukuran teks', fsGlyph: 'A',
+      loopHint: 'Ulang bagian: ketuk <b>A</b> di titik mulai dan <b>B</b> di titik akhir.', upDown: '↑ lebih tinggi · ↓ lebih rendah (angka = semitone)' },
+    fr: { fsLbl: 'Taille du texte', fsNames: ['Normale', 'Grande', 'Très grande'], fsToast: 'Taille du texte', fsGlyph: 'A',
+      loopHint: 'Boucle : touchez <b>A</b> au début voulu et <b>B</b> à la fin voulue.', upDown: '↑ plus aigu · ↓ plus grave (nombre = demi-tons)' },
+    ru: { fsLbl: 'Размер текста', fsNames: ['Обычный', 'Крупный', 'Очень крупный'], fsToast: 'Размер текста', fsGlyph: 'А',
+      loopHint: 'Повтор: нажмите <b>A</b> там, где начать, и <b>B</b> там, где закончить.', upDown: '↑ выше · ↓ ниже (число = полутоны)' }
+  };
+  for (var uk in UX_I18N) { if (LANGS[uk]) { for (var ukk in UX_I18N[uk]) LANGS[uk][ukk] = UX_I18N[uk][ukk]; } }
+
+  var IAB_I18N = {
+    ko: { iabT: '이 화면에서는 MP3 저장이 안 될 수 있어요', iabB: '카카오톡·페이스북·밴드 같은 앱 안에서 열면 파일 저장이 막히는 경우가 많습니다. 크롬에서 열면 저장이 잘 됩니다.', iabBios: '오른쪽 아래(또는 위) ⋯ 메뉴에서 “Safari로 열기”나 “다른 브라우저로 열기”를 눌러 주세요.', iabGo: '크롬으로 열기', iabGoKakao: '바깥 브라우저로 열기', iabX: '닫기', iabSave: '저장이 안 되면 크롬에서 tovkey.com을 열어 주세요.' },
+    en: { iabT: 'Saving MP3 may not work here', iabB: 'When opened inside apps like KakaoTalk, Facebook or Band, file downloads are often blocked. Saving works well in Chrome.', iabBios: 'Tap the ⋯ menu and choose “Open in Safari” or “Open in browser”.', iabGo: 'Open in Chrome', iabGoKakao: 'Open in browser', iabX: 'Close', iabSave: 'If saving fails, please open tovkey.com in Chrome.' },
+    ja: { iabT: 'この画面ではMP3を保存できない場合があります', iabB: 'カカオトーク・Facebook・LINEなどのアプリ内で開くと、ファイルの保存がブロックされることがあります。Chromeなら保存できます。', iabBios: '⋯ メニューから「Safariで開く」または「ブラウザで開く」を選んでください。', iabGo: 'Chromeで開く', iabGoKakao: 'ブラウザで開く', iabX: '閉じる', iabSave: '保存できない場合は、Chromeで tovkey.com を開いてください。' },
+    zh: { iabT: '此页面可能无法保存 MP3', iabB: '在 Kakao、Facebook、微信等应用内打开时，文件下载常被阻止。在 Chrome 中可以正常保存。', iabBios: '请点 ⋯ 菜单，选择“在 Safari 中打开”或“在浏览器中打开”。', iabGo: '用 Chrome 打开', iabGoKakao: '用浏览器打开', iabX: '关闭', iabSave: '如果无法保存，请在 Chrome 中打开 tovkey.com。' },
+    es: { iabT: 'Puede que aquí no se pueda guardar el MP3', iabB: 'Dentro de apps como Facebook, Instagram o KakaoTalk, las descargas suelen estar bloqueadas. En Chrome se guarda sin problema.', iabBios: 'Toca el menú ⋯ y elige “Abrir en Safari” o “Abrir en el navegador”.', iabGo: 'Abrir en Chrome', iabGoKakao: 'Abrir en el navegador', iabX: 'Cerrar', iabSave: 'Si no se guarda, abre tovkey.com en Chrome.' },
+    pt: { iabT: 'Talvez não seja possível salvar o MP3 aqui', iabB: 'Dentro de apps como Facebook, Instagram ou KakaoTalk, os downloads costumam ser bloqueados. No Chrome funciona bem.', iabBios: 'Toque no menu ⋯ e escolha “Abrir no Safari” ou “Abrir no navegador”.', iabGo: 'Abrir no Chrome', iabGoKakao: 'Abrir no navegador', iabX: 'Fechar', iabSave: 'Se não salvar, abra tovkey.com no Chrome.' },
+    id: { iabT: 'MP3 mungkin tidak bisa disimpan di sini', iabB: 'Jika dibuka di dalam aplikasi seperti Facebook, Instagram atau KakaoTalk, unduhan file sering diblokir. Di Chrome penyimpanan berjalan lancar.', iabBios: 'Ketuk menu ⋯ lalu pilih “Buka di Safari” atau “Buka di browser”.', iabGo: 'Buka di Chrome', iabGoKakao: 'Buka di browser', iabX: 'Tutup', iabSave: 'Jika gagal menyimpan, buka tovkey.com di Chrome.' },
+    fr: { iabT: 'L’enregistrement du MP3 peut échouer ici', iabB: 'Dans des apps comme Facebook, Instagram ou KakaoTalk, les téléchargements sont souvent bloqués. Dans Chrome, l’enregistrement fonctionne bien.', iabBios: 'Touchez le menu ⋯ puis « Ouvrir dans Safari » ou « Ouvrir dans le navigateur ».', iabGo: 'Ouvrir dans Chrome', iabGoKakao: 'Ouvrir dans le navigateur', iabX: 'Fermer', iabSave: 'En cas d’échec, ouvrez tovkey.com dans Chrome.' },
+    ru: { iabT: 'Здесь MP3 может не сохраниться', iabB: 'Внутри приложений вроде Facebook, Instagram или Telegram загрузка файлов часто заблокирована. В Chrome сохранение работает.', iabBios: 'Нажмите меню ⋯ и выберите «Открыть в Safari» или «Открыть в браузере».', iabGo: 'Открыть в Chrome', iabGoKakao: 'Открыть в браузере', iabX: 'Закрыть', iabSave: 'Если не сохраняется, откройте tovkey.com в Chrome.' }
+  };
+  for (var ik in IAB_I18N) { if (LANGS[ik]) { for (var ikk in IAB_I18N[ik]) LANGS[ik][ikk] = IAB_I18N[ik][ikk]; } }
   /* 저작권 표시: 한국어는 한글, 다른 언어는 영문 */
   for (var cl in LANGS) { LANGS[cl].copy = cl === 'ko' ? '© 2026 토브오카리나' : '© 2026 Tov Ocarina'; }
 
@@ -2199,9 +2287,10 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
     STAGE_MSG.engine = T.errEngine;
   }
   function semisText(d) {
-    var s = d === 0 ? '0' : (d > 0 ? '+' + d : '-' + Math.abs(d));
-    if (T.semis) return T.semis(s);
-    return s + ' ' + T.st(Math.abs(d));
+    var s = String(Math.abs(d));
+    var ar = d > 0 ? '↑ ' : (d < 0 ? '↓ ' : '');
+    if (T.semis) return ar + T.semis(s);
+    return ar + s + ' ' + T.st(Math.abs(d));
   }
   setLangData(pickLang());
 
@@ -3199,7 +3288,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
       } else if (isRel) {
         shiftEl.textContent = T.tileRel;
       } else {
-        shiftEl.textContent = shift === 0 ? '0' : (shift > 0 ? '+' + shift : '-' + Math.abs(shift));
+        shiftEl.textContent = shift === 0 ? '0' : (shift > 0 ? '↑' + shift : '↓' + Math.abs(shift));
       }
     }
     var segs = document.querySelectorAll('.seg__btn[data-mode]');
@@ -3555,6 +3644,16 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
       var a = T[els[i].getAttribute('data-i18n-aria')];
       if (typeof a === 'string') els[i].setAttribute('aria-label', a);
     }
+    els = document.querySelectorAll('[data-i18n-html]');
+    for (i = 0; i < els.length; i++) {
+      var hv = T[els[i].getAttribute('data-i18n-html')];
+      if (typeof hv === 'string') els[i].innerHTML = hv;
+    }
+    els = document.querySelectorAll('.fsz__btn');
+    for (i = 0; i < els.length; i++) {
+      els[i].textContent = T.fsGlyph || 'A';
+      els[i].setAttribute('aria-label', (T.fsLbl || '') + ': ' + (T.fsNames ? T.fsNames[i] : ''));
+    }
     els = document.querySelectorAll('[data-i18n-cap]');
     for (i = 0; i < els.length; i++) {
       els[i].textContent = cap(T[els[i].getAttribute('data-i18n-cap')]);
@@ -3584,6 +3683,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
     labelTiles();
     buildOrigSelects();
     buildInsButtons();
+    if (typeof paintIab === 'function') paintIab();
     if (state.hasAudio) {
       state.detail = fileDetailText();
       $('fileDetail').textContent = state.detail;
@@ -3699,6 +3799,7 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
 
   function exportMR() {
     if (!srcAudio || exporting || !state.hasAudio) return;
+    if (IAB) { iabClosed = false; paintIab(); toast(T.iabSave); }
     exporting = true;
     paintPlay();
     var txt = $('saveTxt');
@@ -3994,6 +4095,59 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
     if (mt) mt.setAttribute('content', on ? '#111214' : '#f3f3f1');
     if (save) store('mrkc.dark', on ? '1' : '0');
   }
+  function setFs(v, save) {
+    v = (v === '1' || v === '3') ? v : '2';
+    document.documentElement.setAttribute('data-fs', v);
+    var bs = document.querySelectorAll('.fsz__btn');
+    for (var i = 0; i < bs.length; i++) {
+      var on = bs[i].getAttribute('data-fs') === v;
+      bs[i].classList.toggle('is-on', on);
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (save) {
+      store('mrkc.fs', v);
+      if (T.fsNames) toast(T.fsToast + ': ' + T.fsNames[parseInt(v, 10) - 1]);
+    }
+  }
+  function buildFs() {
+    var v = document.documentElement.getAttribute('data-fs') || '2';
+    setFs(v, false);
+    var box = $('fszBox');
+    if (box) box.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('.fsz__btn') : null;
+      if (b) setFs(b.getAttribute('data-fs'), true);
+    });
+  }
+
+  /* 카톡·페이스북·밴드 등 앱 안 브라우저 감지 → 크롬으로 열기 안내 */
+  var UA = navigator.userAgent || '';
+  var IAB = /KAKAOTALK|FBAN|FBAV|FB_IAB|FB4A|Instagram|NAVER\(inapp|BAND\/|Line\/|DaumApps|everytimeApp|MicroMessenger|Twitter|; wv\)/i.test(UA);
+  var IS_ANDROID = /Android/i.test(UA), IS_KAKAO = /KAKAOTALK/i.test(UA);
+  var iabClosed = false;
+  function paintIab() {
+    var box = $('iabBox');
+    if (!box) return;
+    box.hidden = !IAB || iabClosed;
+    $('iabT').textContent = T.iabT;
+    $('iabB').textContent = T.iabB + ((IS_ANDROID || IS_KAKAO) ? '' : ' ' + T.iabBios);
+    var go = $('iabGo');
+    go.textContent = IS_KAKAO ? T.iabGoKakao : T.iabGo;
+    go.hidden = !(IS_ANDROID || IS_KAKAO);
+    $('iabX').textContent = T.iabX;
+  }
+  function openOutside() {
+    var url = location.href.split('#')[0];
+    if (IS_KAKAO) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); return; }
+    if (IS_ANDROID) {
+      location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+    }
+  }
+  function buildIab() {
+    if (!$('iabBox')) return;
+    $('iabGo').addEventListener('click', openOutside);
+    $('iabX').addEventListener('click', function () { iabClosed = true; paintIab(); });
+    paintIab();
+  }
   function buildMode() {
     var on = false;
     try { on = localStorage.getItem('mrkc.dark') === '1'; } catch (e) {}
@@ -4008,6 +4162,8 @@ html.dark,html.dark[data-color]{--title-1:#ffffff;--title-2:#c6cad0}
   buildLangSelect();
   buildThemes();
   buildMode();
+  buildFs();
+  buildIab();
   recentPaint();
   $('saveBtn').addEventListener('click', exportMR);
   applyStatic();
