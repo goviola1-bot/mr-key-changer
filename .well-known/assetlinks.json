@@ -1,8 +1,17 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.tovkey.app",
-    "sha256_cert_fingerprints": ["5B:7D:37:44:45:FF:FA:FD:B1:22:05:37:B6:71:F6:D0:AF:4D:BF:48:1B:E1:70:97:DD:6B:EF:B3:3A:3F:03:3B"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.tovkey.app",
+      "sha256_cert_fingerprints": [
+        "5B:7D:37:44:45:FF:FA:FD:B1:22:05:37:B6:71:F6:D0:AF:4D:BF:48:1B:E1:70:97:DD:6B:EF:B3:3A:3F:03:3B",
+        "C6:D7:BD:8E:D6:49:E8:D1:5E:9B:29:F6:7A:FE:DD:CA:5E:1F:21:9E:BC:E9:10:EF:D5:F9:6B:A5:91:BD:BD:03",
+        "17:D1:5C:F5:DA:64:41:56:BB:A1:7A:E7:9C:68:07:D8:8B:17:2E:7B:D4:49:11:6F:5F:E6:59:03:7E:4A:4C:14",
+        "FE:22:D1:FD:23:54:44:11:70:6A:31:D2:BE:FA:26:7E:76:24:CD:7F:A3:63:E8:09:45:C6:CA:CB:27:B3:65:24"
+      ]
+    }
   }
-}]
+]
