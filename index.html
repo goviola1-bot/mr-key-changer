@@ -542,6 +542,18 @@ html.dark[data-color=pink]{--accent:#ff8fbe;--accent-2:#ffb8d6;--accent-soft:#3a
 .savebtn svg{width:18px;height:18px;flex:0 0 auto}
 .savehint{margin:7px 2px 0;font-size:11.5px;color:var(--ink-3);text-align:center;line-height:1.45}
 
+/* ===== 저장 멈추기 · 저장한 파일 바로 보기 ===== */
+.savestop{display:block;width:100%;margin-top:10px;min-height:46px;padding:10px 14px;border:1.5px solid var(--ink-3);border-radius:14px;background:transparent;color:var(--ink);font-size:15px;font-weight:700}
+.savestop[hidden],.saved[hidden],.saved__b[hidden]{display:none}
+.saved{margin-top:14px;padding:14px;border:1.5px solid var(--accent);border-radius:14px}
+.saved p{margin:0}
+.saved__t{font-size:16px;font-weight:800;color:var(--ink)}
+.saved__n{margin-top:4px!important;font-size:14.5px;color:var(--ink);overflow-wrap:anywhere}
+.saved__w{margin-top:4px!important;font-size:14px;line-height:1.5;color:var(--ink-2)}
+.saved audio{display:block;width:100%;margin-top:12px}
+.saved__row{display:flex;gap:8px;margin-top:12px}
+.saved__b{flex:1 1 0;min-width:0;min-height:46px;padding:8px;border:1.5px solid var(--accent);border-radius:12px;background:transparent;color:var(--ink);font-size:15px;font-weight:700}
+
 /* ===== 큰 글씨 · 쉬운 안내 ===== */
 .hd__sub{font-size:14px;color:var(--ink-2)}
 .drop__lead{font-size:17px}.drop__sub{font-size:13px}
@@ -879,6 +891,17 @@ html.dark .iab{background:#2e2716;border-color:#a8822a;color:#f4e6c3}
           <span id="saveTxt" data-i18n="save">조옮김 MR 저장 (MP3)</span>
         </button>
         <p class="savehint" id="saveHint" data-i18n="saveHint">선택한 조성과 재생 속도가 적용된 MP3 파일을 저장합니다.</p>
+        <button class="savestop" id="saveStop" type="button" data-i18n="svStop" hidden>저장 멈추기</button>
+        <div class="saved" id="savedBox" role="status" hidden>
+          <p class="saved__t" data-i18n="svDone">저장했습니다</p>
+          <p class="saved__n" id="savedName"></p>
+          <p class="saved__w" id="savedWhere"></p>
+          <audio id="savedAu" controls preload="metadata"></audio>
+          <div class="saved__row">
+            <button class="saved__b" id="savedShare" type="button" data-i18n="svShare" hidden>공유하기</button>
+            <button class="saved__b" id="savedAgain" type="button" data-i18n="svAgain">다시 저장</button>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -2211,6 +2234,10 @@ html.dark .iab{background:#2e2716;border-color:#a8822a;color:#f4e6c3}
   for (var sk in {"ko": "속도", "en": "Speed", "ja": "速度", "zh": "速度", "es": "Velocidad", "pt": "Velocidade", "id": "Kecepatan", "fr": "Vitesse", "ru": "Скорость"}) (function(k,v){ if (LANGS[k]) LANGS[k].speedLbl = v; })(sk, {"ko": "속도", "en": "Speed", "ja": "速度", "zh": "速度", "es": "Velocidad", "pt": "Velocidade", "id": "Kecepatan", "fr": "Vitesse", "ru": "Скорость"}[sk]);
   for (var rk in RECENT_I18N) { if (LANGS[rk]) { for (var rkk in RECENT_I18N[rk]) LANGS[rk][rkk] = RECENT_I18N[rk][rkk]; } }
 
+  /* 저장 멈추기 · 저장한 파일 바로 보기 문구 */
+  var SV_I18N = {"ko": {"svStop": "저장 멈추기", "svStopped": "저장을 멈췄습니다", "svDone": "저장했습니다", "svShare": "공유하기", "svAgain": "다시 저장", "svWA": "휴대폰의 「내 파일」 앱 → 「다운로드」에 있습니다.", "svWI": "「파일」 앱의 「다운로드」에 있습니다.", "svWP": "컴퓨터의 「다운로드」 폴더에 있습니다.", "svShareErr": "공유하지 못했습니다"}, "en": {"svStop": "Stop saving", "svStopped": "Saving stopped", "svDone": "Saved", "svShare": "Share", "svAgain": "Save again", "svWA": "Find it in your Files app → Downloads.", "svWI": "Find it in the Files app → Downloads.", "svWP": "Find it in your computer’s Downloads folder.", "svShareErr": "Could not share"}, "ja": {"svStop": "保存を中止", "svStopped": "保存を中止しました", "svDone": "保存しました", "svShare": "共有", "svAgain": "もう一度保存", "svWA": "「ファイル」アプリ →「ダウンロード」にあります。", "svWI": "「ファイル」アプリの「ダウンロード」にあります。", "svWP": "パソコンの「ダウンロード」フォルダーにあります。", "svShareErr": "共有できませんでした"}, "zh": {"svStop": "停止保存", "svStopped": "已停止保存", "svDone": "已保存", "svShare": "分享", "svAgain": "再次保存", "svWA": "可在“文件管理”→“下载”中找到。", "svWI": "可在“文件”App 的“下载”中找到。", "svWP": "可在电脑的“下载”文件夹中找到。", "svShareErr": "无法分享"}, "es": {"svStop": "Detener", "svStopped": "Guardado detenido", "svDone": "Guardado", "svShare": "Compartir", "svAgain": "Guardar de nuevo", "svWA": "Está en la app Archivos → Descargas.", "svWI": "Está en la app Archivos → Descargas.", "svWP": "Está en la carpeta Descargas del ordenador.", "svShareErr": "No se pudo compartir"}, "pt": {"svStop": "Parar", "svStopped": "Salvamento interrompido", "svDone": "Salvo", "svShare": "Compartilhar", "svAgain": "Salvar de novo", "svWA": "Está no app Arquivos → Downloads.", "svWI": "Está no app Arquivos → Downloads.", "svWP": "Está na pasta Downloads do computador.", "svShareErr": "Não foi possível compartilhar"}, "id": {"svStop": "Hentikan", "svStopped": "Penyimpanan dihentikan", "svDone": "Tersimpan", "svShare": "Bagikan", "svAgain": "Simpan lagi", "svWA": "Ada di aplikasi File → Download.", "svWI": "Ada di aplikasi File → Download.", "svWP": "Ada di folder Download komputer.", "svShareErr": "Tidak dapat membagikan"}, "fr": {"svStop": "Arrêter", "svStopped": "Enregistrement arrêté", "svDone": "Enregistré", "svShare": "Partager", "svAgain": "Enregistrer à nouveau", "svWA": "Il est dans l’app Fichiers → Téléchargements.", "svWI": "Il est dans l’app Fichiers → Téléchargements.", "svWP": "Il est dans le dossier Téléchargements de l’ordinateur.", "svShareErr": "Partage impossible"}, "ru": {"svStop": "Остановить", "svStopped": "Сохранение остановлено", "svDone": "Сохранено", "svShare": "Поделиться", "svAgain": "Сохранить ещё раз", "svWA": "Файл в приложении «Файлы» → «Загрузки».", "svWI": "Файл в приложении «Файлы» → «Загрузки».", "svWP": "Файл в папке «Загрузки» на компьютере.", "svShareErr": "Не удалось поделиться"}};
+  for (var svk in SV_I18N) { if (LANGS[svk]) { for (var svkk in SV_I18N[svk]) LANGS[svk][svkk] = SV_I18N[svk][svkk]; } }
+
   /* 사용자 의견 반영 문구 (글자 크기 · 구간 반복 · 높게/낮게) */
   var UX_I18N = {
     ko: { fsLbl: '글자 크기', fsNames: ['보통', '크게', '아주 크게'], fsToast: '글자 크기', fsGlyph: '가',
@@ -3195,6 +3222,9 @@ html.dark .iab{background:#2e2716;border-color:#a8822a;color:#f4e6c3}
     elPlay.setAttribute('aria-label', state.playing ? T.pause : T.play);
     var sb = $('saveBtn');
     if (sb) sb.disabled = !state.hasAudio || !srcAudio || exporting;
+    if ($('saveStop')) $('saveStop').hidden = !exporting;
+    var sa = $('savedAu');
+    if (state.playing && sa && !sa.paused) sa.pause();
   }
 
   function paintTime() {
@@ -3736,7 +3766,7 @@ html.dark .iab{background:#2e2716;border-color:#a8822a;color:#f4e6c3}
     });
     return lamePromise;
   }
-  function encodeMp3(lj, L, R, n, sr, onProgress, onDone, onFail) {
+  function encodeMp3(lj, L, R, n, sr, onProgress, onDone, onFail, stopped) {
     var enc;
     try { enc = new lj.Mp3Encoder(2, sr, 320); } catch (e) { onFail(e); return; }
     var CH = 1152 * 20, i = 0, parts = [];
@@ -3749,6 +3779,7 @@ html.dark .iab{background:#2e2716;border-color:#a8822a;color:#f4e6c3}
       }
     }
     function step() {
+      if (stopped && stopped()) return;
       try {
         var t0 = Date.now();
         while (i < n && Date.now() - t0 < 40) {
@@ -3797,10 +3828,46 @@ html.dark .iab{background:#2e2716;border-color:#a8822a;color:#f4e6c3}
     });
   }
 
+  /* 저장한 파일을 바로 듣고, 공유하고, 다시 저장한다 */
+  var stopExport = null, saved = null;
+  function hideSaved() {
+    var au = $('savedAu');
+    $('savedBox').hidden = true;
+    if (!saved) return;
+    au.pause(); au.removeAttribute('src'); au.load();
+    var old = saved.url; saved = null;
+    setTimeout(function () { try { URL.revokeObjectURL(old); } catch (e) {} }, 60000);
+  }
+  function savedFile() { return new File([saved.blob], saved.name, { type: 'audio/mpeg' }); }
+  function showSaved(blob, name) {
+    hideSaved();
+    saved = { blob: blob, name: name, url: URL.createObjectURL(blob) };
+    $('savedName').textContent = name;
+    var ios = /iPad|iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+    var k = IS_ANDROID ? 'svWA' : (ios ? 'svWI' : 'svWP'), w = $('savedWhere');
+    w.setAttribute('data-i18n', k); w.textContent = T[k];
+    $('savedAu').src = saved.url;
+    var can = false;
+    try { can = !!(navigator.canShare && navigator.canShare({ files: [savedFile()] })); } catch (e) {}
+    $('savedShare').hidden = !can;
+    $('savedBox').hidden = false;
+    try { $('savedBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  }
+  function giveFile(blob, name) {
+    return claudeDownloads().then(function (dl) {
+      if (dl) return dl.save({ filename: name, data: blob });
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+    });
+  }
+
   function exportMR() {
     if (!srcAudio || exporting || !state.hasAudio) return;
     if (IAB) { iabClosed = false; paintIab(); toast(T.iabSave); }
     exporting = true;
+    hideSaved();
     paintPlay();
     var txt = $('saveTxt');
     var sr = srcAudio.sr;
@@ -3821,34 +3888,22 @@ html.dark .iab{background:#2e2716;border-color:#a8822a;color:#f4e6c3}
       if (finished) return;
       finished = true;
       exporting = false;
+      stopExport = null;
       if (wk) { try { wk.terminate(); } catch (e) {} wk = null; }
       txt.textContent = T.save;
       paintPlay();
       if (!ok) toast(T.saveFail);
     }
     function deliver(blob) {
-      claudeDownloads().then(function (dl) {
-        if (dl) {
-          /* Claude 안(아티팩트 창)에서는 Claude 저장 기능으로 */
-          return dl.save({ filename: fname, data: blob }).then(function () {
-            toast(T.saved); done(true);
-          }, function (err) {
-            if (err && err.code === 'declined') done(true);
-            else done(false);
-          });
-        }
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = fname;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
-        toast(T.saved);
-        done(true);
+      if (finished) return;
+      stopExport = null;
+      giveFile(blob, fname).then(function () {
+        done(true); toast(T.saved); showSaved(blob, fname);
+      }, function (err) {
+        done(!!(err && err.code === 'declined'));
       });
     }
+    stopExport = function () { done(true); toast(T.svStopped); };
     function showProgress() {
       var p = Math.min(1, n / est) * 0.75 + Math.min(1, encoded / est) * 0.25;
       txt.textContent = T.saving(Math.min(99, Math.round(p * 100)));
@@ -3875,9 +3930,10 @@ html.dark .iab{background:#2e2716;border-color:#a8822a;color:#f4e6c3}
       if (wk) { try { wk.terminate(); } catch (e) {} wk = null; }
       wkState = 'off';
       loadLame().then(function (lj) {
+        if (finished) return;
         encodeMp3(lj, L, R, end, sr, function (p) {
           txt.textContent = T.saving(75 + Math.round(p * 24));
-        }, deliver, function () { done(false); });
+        }, deliver, function () { done(false); }, function () { return finished; });
       }, function () { done(false); });
     }
     var finalEnd = -1;
@@ -4166,6 +4222,15 @@ html.dark .iab{background:#2e2716;border-color:#a8822a;color:#f4e6c3}
   buildIab();
   recentPaint();
   $('saveBtn').addEventListener('click', exportMR);
+  $('saveStop').addEventListener('click', function () { if (stopExport) stopExport(); });
+  $('savedAu').addEventListener('play', function () { if (state.playing) togglePlay(); });
+  $('savedAgain').addEventListener('click', function () {
+    if (saved) giveFile(saved.blob, saved.name).then(function () { toast(T.saved); }, function () {});
+  });
+  $('savedShare').addEventListener('click', function () {
+    if (!saved) return;
+    navigator.share({ files: [savedFile()] }).catch(function (e) { if (!e || e.name !== 'AbortError') toast(T.svShareErr); });
+  });
   applyStatic();
   restore();
   buildTiles();
